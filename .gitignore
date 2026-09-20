@@ -1,0 +1,12 @@
+.DS_Store
+SETUP.md
+
+node_modules/
+dist/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+junit.xml
+backups/*.sql
+.env
+.codegraph/

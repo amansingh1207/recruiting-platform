@@ -1,0 +1,15 @@
+version: 1
+team: team-00
+production:
+  url: null
+  frontend: null
+staging:
+  url: null
+agent:
+  endpoint: null
+feature_flags:
+  endpoint: null
+database:
+  provider: null
+  region: null
+  postgres_major: null
