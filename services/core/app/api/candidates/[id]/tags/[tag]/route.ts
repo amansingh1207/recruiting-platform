@@ -13,15 +13,22 @@ export async function DELETE(request: Request, { params }: RouteParams): Promise
   const { id, tag } = await params;
   const companyId = request.headers.get("x-auth-company-id");
 
+  const notFound = { error: { code: "NOT_FOUND", message: "candidate not found" } };
+
+  // candidates.id is a uuid column, so a malformed id must be rejected
+  // before the lookup runs — otherwise the query itself throws 22P02
+  // (invalid input syntax for type uuid) and the route answers 500.
+  // Same short-circuit pattern as the GET/POST routes.
+  if (!UUID_RE.test(id)) {
+    return NextResponse.json(notFound, { status: 404 });
+  }
+
   const candidate = await pool.query(
     "SELECT 1 FROM candidates WHERE id = $1 AND company_id = $2",
     [id, companyId],
   );
-  if (!UUID_RE.test(id) || candidate.rows.length === 0) {
-    return NextResponse.json(
-      { error: { code: "NOT_FOUND", message: "candidate not found" } },
-      { status: 404 },
-    );
+  if (candidate.rows.length === 0) {
+    return NextResponse.json(notFound, { status: 404 });
   }
 
   // A tag in the database is always trimmed (POST stores the trimmed value),
