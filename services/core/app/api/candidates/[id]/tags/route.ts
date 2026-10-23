@@ -50,8 +50,10 @@ export async function POST(request: Request, { params }: RouteParams): Promise<N
     );
   }
 
-  const requestBody = (await request.json().catch(() => ({}))) as CreateTagBody;
-  const validation = validateTag(requestBody.tag);
+  // A JSON `null` body parses fine, so it skips the catch and must not be
+  // dereferenced — it answers the same 400 as a missing tag.
+  const requestBody = (await request.json().catch(() => ({}))) as CreateTagBody | null;
+  const validation = validateTag(requestBody?.tag);
   if (!validation.ok) {
     return NextResponse.json(
       { error: { code: validation.code, message: validation.message } },
