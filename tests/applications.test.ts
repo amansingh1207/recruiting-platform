@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import request from "supertest";
 import { randomUUID } from "node:crypto";
-import { CORE_URL, NORTHWIND_ADMIN, login, authHeader } from "./helpers.js";
+import { CORE_URL, NORTHWIND_ADMIN, login, authHeader, queryDb } from "./helpers.js";
 
 describe("applications", () => {
   let token: string;
@@ -69,5 +69,26 @@ describe("applications", () => {
       .set(authHeader(token))
       .send({ stage: "screening" });
     expect(response.status).toBe(404);
+  });
+
+  it("includes each application's interviews when asked", async () => {
+    const response = await request(CORE_URL)
+      .get("/api/applications?include=interviews")
+      .set(authHeader(token));
+    expect(response.status).toBe(200);
+
+    const applications = response.body as { id: string; interviews: { id: string; application_id: string }[] }[];
+    expect(applications.length).toBeGreaterThan(0);
+    for (const application of applications) {
+      expect(Array.isArray(application.interviews)).toBe(true);
+      for (const interview of application.interviews) {
+        expect(interview.application_id).toBe(application.id);
+      }
+    }
+
+    const ids = applications.map((application) => `'${application.id}'`).join(",");
+    const expectedCount = Number(queryDb(`SELECT count(*) FROM interviews WHERE application_id IN (${ids})`));
+    const returnedCount = applications.reduce((sum, application) => sum + application.interviews.length, 0);
+    expect(returnedCount).toBe(expectedCount);
   });
 });
