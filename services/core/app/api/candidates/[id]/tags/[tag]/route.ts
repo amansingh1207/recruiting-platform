@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { pool } from "@cps-template/shared";
+import { pool, validateTag } from "@cps-template/shared";
 
 interface RouteParams {
   params: Promise<{ id: string; tag: string }>;
@@ -24,9 +24,21 @@ export async function DELETE(request: Request, { params }: RouteParams): Promise
     );
   }
 
+  // A tag in the database is always trimmed (POST stores the trimmed value),
+  // so the lookup path must trim too — otherwise " python " can never match.
+  // Invalid tags (empty after trim / over 30 chars) answer the same 400
+  // VALIDATION as POST.
+  const validation = validateTag(tag);
+  if (!validation.ok) {
+    return NextResponse.json(
+      { error: { code: validation.code, message: validation.message } },
+      { status: 400 },
+    );
+  }
+
   const result = await pool.query("DELETE FROM candidate_tags WHERE candidate_id = $1 AND tag = $2", [
     id,
-    tag,
+    validation.tag,
   ]);
   if ((result.rowCount ?? 0) === 0) {
     return NextResponse.json({ error: { code: "NOT_FOUND", message: "tag not found" } }, { status: 404 });
