@@ -1,6 +1,8 @@
 # CLAUDE.md
 
-This file captures repo-specific guidance for local development and safe AI-assisted changes. Before editing code, read the project overview in `README.md` and the architectural constraints in `docs/ARCHITECTURE.md`. Those files are the source of truth for app behavior, service boundaries, and protected runtime contracts.
+This file contains mandatory repository-specific instructions for Claude and other AI coding assistants working in this project. Follow them throughout every task, including exploration, implementation, validation, and reporting. Do not treat them as optional suggestions. Higher-priority system, safety, or explicit user instructions take precedence; if instructions conflict or cannot be followed, explain the conflict and ask before proceeding rather than silently ignoring a repository rule.
+
+Before editing code, read the project overview in `README.md` and the architectural constraints in `docs/ARCHITECTURE.md`. Those files are the source of truth for app behavior, service boundaries, and protected runtime contracts.
 
 ## Project overview
 
@@ -52,6 +54,7 @@ If you are validating a single file or behavior, prefer the narrowest relevant c
 
 ## Coding expectations for AI assistants
 
+- Apply every relevant instruction in this file before and during the task. Check the actual repository state and relevant source/docs rather than relying on assumptions; do not claim a check or requirement is satisfied unless you verified it.
 - Understand the relevant code and docs before changing anything. Read the specific route, helper, migration, or test involved before patching.
 - Keep changes focused and scoped to the task. Avoid unrelated refactors, cleanup, or policy changes that are not required for the issue at hand.
 - Follow the existing architecture and service boundaries. Do not bypass `services/core` for public API traffic or change protected runtime contracts without a clear, documented reason.
