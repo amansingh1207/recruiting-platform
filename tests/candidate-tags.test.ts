@@ -1,6 +1,11 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import request from "supertest";
-import { CORE_URL, NORTHWIND_ADMIN, ACME_ADMIN, login, authHeader } from "./helpers.js";
+import { CORE_URL, NORTHWIND_ADMIN, login, authHeader } from "./helpers.js";
+
+// Seeded recruiters (db/seed.ts); the plan's cross-company case is phrased as
+// "a recruiter from company A", so scoping is checked with recruiter tokens.
+const NORTHWIND_RECRUITER = { email: "recruiter1@northwind.test", password: "password123" };
+const ACME_RECRUITER = { email: "recruiter1@acme.test", password: "password123" };
 
 // A well-formed uuid that no seeded or created candidate uses.
 const UNKNOWN_CANDIDATE_ID = "00000000-0000-4000-8000-000000000000";
@@ -112,6 +117,17 @@ describe("candidate tags", () => {
       expect(response.body.error.code).toBe("VALIDATION");
     });
 
+    it("rejects a JSON null body", async () => {
+      const candidateId = await createCandidate(token);
+      const response = await request(CORE_URL)
+        .post(tagsPath(candidateId))
+        .set(authHeader(token))
+        .set("content-type", "application/json")
+        .send("null");
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe("VALIDATION");
+    });
+
     it("treats adding the same tag twice as a no-op", async () => {
       const candidateId = await createCandidate(token);
       const first = await request(CORE_URL)
@@ -189,6 +205,12 @@ describe("candidate tags", () => {
       expect(response.body.error.code).toBe("NOT_FOUND");
     });
 
+    it("answers 404 for a malformed candidate id", async () => {
+      const response = await request(CORE_URL).get(tagsPath("not-a-uuid")).set(authHeader(token));
+      expect(response.status).toBe(404);
+      expect(response.body.error.code).toBe("NOT_FOUND");
+    });
+
     it("answers 401 without a token", async () => {
       const candidateId = await createCandidate(token);
       const response = await request(CORE_URL).get(tagsPath(candidateId));
@@ -260,11 +282,13 @@ describe("candidate tags", () => {
   });
 
   describe("company scoping", () => {
+    let northwindRecruiterToken: string;
     let acmeToken: string;
     let acmeCandidateId: string;
 
     beforeAll(async () => {
-      acmeToken = await login(ACME_ADMIN);
+      northwindRecruiterToken = await login(NORTHWIND_RECRUITER);
+      acmeToken = await login(ACME_RECRUITER);
       acmeCandidateId = await createCandidate(acmeToken);
       const added = await request(CORE_URL)
         .post(tagsPath(acmeCandidateId))
@@ -274,7 +298,9 @@ describe("candidate tags", () => {
     });
 
     it("hides another company's candidate tags from GET", async () => {
-      const response = await request(CORE_URL).get(tagsPath(acmeCandidateId)).set(authHeader(token));
+      const response = await request(CORE_URL)
+        .get(tagsPath(acmeCandidateId))
+        .set(authHeader(northwindRecruiterToken));
       expect(response.status).toBe(404);
       expect(response.body.error.code).toBe("NOT_FOUND");
     });
@@ -282,7 +308,7 @@ describe("candidate tags", () => {
     it("refuses to add a tag to another company's candidate", async () => {
       const response = await request(CORE_URL)
         .post(tagsPath(acmeCandidateId))
-        .set(authHeader(token))
+        .set(authHeader(northwindRecruiterToken))
         .send({ tag: "referral" });
       expect(response.status).toBe(404);
       expect(response.body.error.code).toBe("NOT_FOUND");
@@ -291,7 +317,7 @@ describe("candidate tags", () => {
     it("refuses to delete a tag from another company's candidate", async () => {
       const response = await request(CORE_URL)
         .delete(tagPath(acmeCandidateId, "python"))
-        .set(authHeader(token));
+        .set(authHeader(northwindRecruiterToken));
       expect(response.status).toBe(404);
       expect(response.body.error.code).toBe("NOT_FOUND");
     });
