@@ -1,13 +1,83 @@
 # CLAUDE.md
 
-## How to run
+This file captures repo-specific guidance for local development and safe AI-assisted changes. Before editing code, read the project overview in `README.md` and the architectural constraints in `docs/ARCHITECTURE.md`. Those files are the source of truth for app behavior, service boundaries, and protected runtime contracts.
 
-## Test command
+## Project overview
 
-## Directory map
+This repository is a TypeScript/Next.js multi-service applicant tracking system with:
 
-## Conventions
+- `services/core`: public API and auth flow on port `3000`
+- `services/scheduling`: internal scheduling service on port `3002`
+- `services/notify`: internal notification service on port `3003`
+- one shared Postgres database and a shared workspace package at `packages/shared`
 
-## Do not touch
+The project intentionally uses raw `pg` queries and node-pg-migrate for schema changes. Keep these conventions unless the architecture docs explicitly say otherwise.
 
-## Known issues
+## Local setup and common workflow
+
+- Requirements: Node.js `24.x` and pnpm `12.11.2` (use Corepack so the repo's pinned version is used).
+- Install dependencies: `pnpm install`
+- Create local environment config: `cp .env.example .env` (PowerShell: `Copy-Item .env.example .env`)
+- Start the database and all services: `make up`
+- Apply schema changes: `make migrate`
+- Seed deterministic fixtures: `make seed`
+- Run the visible suite: `make test`
+- Stop the stack and remove database volumes: `make down`
+
+Keep port `3000` for core, `3002` for scheduling, and `3003` for notify. Do not install a host Postgres client; database work must run through Docker Compose containers.
+
+## Repository layout
+
+- `services/core`: public APIs, auth routes, and proxying logic
+- `services/scheduling`: interview slot and booking endpoints
+- `services/notify`: delivery log and notification endpoints
+- `packages/shared/src`: configuration, DB pool, hashing, JWT helpers, and shared code
+- `db`: migration and seed runners
+- `migrations`: versioned SQL migrations
+- `tests`: integration tests and helper utilities
+- `docs`: project brief, milestone brief, and architecture documentation
+- `src`: shared app modules and internal HTTP wrappers
+- root config files: `package.json`, `docker-compose.yml`, `Makefile`, `tsconfig*.json`, `.env.example`
+
+## Validation commands
+
+Use the repository scripts and local Docker workflows that already exist:
+
+- `pnpm run lint`
+- `pnpm run typecheck`
+- `pnpm test` (or `make test` for the project-standard visible suite)
+- `make boundaries` to run dependency-cruiser checks when a change affects module boundaries
+
+If you are validating a single file or behavior, prefer the narrowest relevant command. Do not broaden validation unnecessarily, but do run the checks needed to confirm the changed behavior and keep regression risk low.
+
+## Coding expectations for AI assistants
+
+- Understand the relevant code and docs before changing anything. Read the specific route, helper, migration, or test involved before patching.
+- Keep changes focused and scoped to the task. Avoid unrelated refactors, cleanup, or policy changes that are not required for the issue at hand.
+- Follow the existing architecture and service boundaries. Do not bypass `services/core` for public API traffic or change protected runtime contracts without a clear, documented reason.
+- Preserve established API contracts, database conventions, and route-handler patterns. Keep `pg` parameterization and migration-based schema changes intact.
+- Do not overwrite user work or use destructive Git commands without explicit authorization. Check the working tree before making changes and keep edits surgical.
+- Add or update tests for behavior you change where appropriate. Keep test names and ordering stable because the grader compares JUnit node IDs.
+- Keep secrets out of source control. Use `.env` and environment variables; do not hardcode credentials or tokens.
+- Report what you changed, the validation you ran, any remaining uncertainty, and any behavior that was not verified.
+
+## Protected constraints and project rules
+
+Do not change the following without explicit approval and clear project direction:
+
+- the protected `Makefile` targets and workflow (`up`, `down`, `migrate`, `seed`, `test`, and related guardrails)
+- the `/healthz` response contract and service port conventions (`3000`, `3002`, `3003`)
+- test fixtures and seed data expectations that the grader depends on
+- deployment and compose constraints described in `docs/ARCHITECTURE.md`
+- OpenTelemetry passthrough settings in `docker-compose.yml`
+- Postgres access patterns: keep all database operations inside Docker Compose containers, never through a host Postgres client
+
+## Security and environment notes
+
+- `JWT_SECRET` is required for signing and verifying JWTs. The repository provides a local-development-only default in `.env.example`; never reuse that value outside local development.
+- Keep private config in `.env` and avoid committing secrets or environment-specific values.
+- Prefer parameterized SQL and validated inputs over ad hoc database or API logic.
+
+## Practical reminder
+
+When in doubt, prefer the repository's existing patterns over introducing new tools, abstractions, or conventions. The safest code changes are the ones that follow the architecture, pass the relevant tests, and leave the rest of the system untouched.
