@@ -4,9 +4,11 @@ You build the frontend for the hiring app. By the end, a recruiter can do their 
 
 Read `docs/PROJECT-BRIEF.md` again before you start. Its working rules apply here too.
 
-No machine grades this, and it is not part of any milestone's mark. It is worth 5% of the course. You show it from your deployed system in a 10-minute presentation, and a person grades it by hand.
+## Part 1: What you build
 
-## Task 1: feature, the recruiter's frontend
+No machine grades this. A person marks it by hand. It is worth 5% of the course, is marked out of 25, and is not part of any milestone's mark.
+
+Finish Milestone 2 first, and start the frontend after Milestone 2 closes on 5 Nov. The frontend is due **Thu 20 Nov, 23:59 IST**. By then, the `## Demo` section from Task 4 must be merged into `main`.
 
 The repo has no frontend: no page, no component and no route for one. Build it against the API listed under "HTTP surface" in `docs/ARCHITECTURE.md`. You choose the structure, for example server-rendered pages or a single-page app, and one route or twelve. We grade the app, not your file layout.
 
@@ -21,10 +23,54 @@ A recruiter can:
 
 That is the minimum. Two teams can build all six flows and still differ a lot in how good the app is to use, which is why a person grades it.
 
-In the presentation you show each flow live and explain the choices you made, including what you traded away. Expect questions about what you would change with more time.
-
 The public apply flow is optional. `POST /public/apply` already exists, and a page for it gives you a second kind of user to demonstrate. It earns nothing on its own if the six flows above are weak.
 
-## What we're not asking for yet
+### Task 1: design system
+
+Write `docs/DESIGN-SYSTEM.md` before you build any page. It covers at least:
+
+- colours
+- typography
+- shape, spacing, shadow and border
+
+You can add more. Every page uses what the file defines.
+
+### Task 2: flows 1 to 3
+
+Build sign in, the open jobs, and the candidate search.
+
+### Task 3: flows 4 to 6
+
+Build the applications grouped by stage, moving an application to another stage, and the notes.
+
+### Task 4: demo
+
+Deploy the app. Then add a `## Demo` section to `README.md`, directly under `## Team`:
+
+```
+## Demo
+- App: https://<production url>
+- Team pitch (3 min max): <Loom link>
+- <member_1_name> (90 s max): <Loom link>
+- <member_2_name> (90 s max): <Loom link>
+- <member_3_name> (90 s max): <Loom link>
+- <member_4_name> (90 s max): <Loom link>   (if team of 4)
+```
+
+Every member records their own video and adds their own line.
+
+The team pitch sells the app to a recruiting client. Walk through a recruiter's day using the six flows. The app must stay live at the production URL until marking ends on 23 Nov.
+
+### What we're not asking for yet
 
 This brief grades no API work and no automated tests. If a flow needs an endpoint the API lacks, add it in its own pull request like any other change.
+
+## Part 2: How it's marked
+
+| Marks | Part | What earns it |
+| --- | --- | --- |
+| 10 | Team pitch (3 min max) and the app | It pitches the app to a recruiting client through a recruiter's day. All six flows work on the production URL when the instructor tries them, with live data, empty, loading and error states, and a consistent layout. |
+| 5 | Design system | `docs/DESIGN-SYSTEM.md` covers at least colours, typography, and shape/spacing/shadow/border, and the app visibly follows it |
+| 10 | Your own video (90 s max) | You show code you wrote and explain one choice you made and what you traded away |
+
+Nobody watches anything past a video's time limit. The 25 marks scale to 5% of the course.

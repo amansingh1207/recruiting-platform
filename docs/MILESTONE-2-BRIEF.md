@@ -15,6 +15,23 @@ From this milestone on, the grader reads two more working rules:
 - `.env.example` lists every environment variable the app reads, each with a value that is safe for local development.
 - `database.postgres_major` in `deployment.yml` matches the Postgres major version of the `db` image in `docker-compose.yml`.
 
+## Task 0: team setup (ungraded)
+
+- Read "The leader" in `docs/PROJECT-BRIEF.md` again. It changed for this milestone.
+- Choose Lead 2 onward, following its tables and its rule about leads who are on campus.
+- Add a `## Team` section at the very top of `README.md`, one line per member, in this format:
+
+  ```
+  ## Team
+  - (Lead 1) <member_1_name> : https://github.com/<username_1>
+  - (Lead 2) <member_2_name> : https://github.com/<username_2>
+  - (Lead 3) <member_3_name> : https://github.com/<username_3>
+  - (Lead 4) <member_4_name> : https://github.com/<username_4>   (if team of 4)
+  ```
+
+  Lead numbers are fixed once set. Nobody edits them when one lead hands over to the next.
+- It is due with this milestone. It earns no marks, and the milestone is still marked out of 100.
+
 ## Task 1: report M2-R1, a schema change cannot be undone
 
 Before a risky deploy, the team lead asked for proof that every schema change in the repo can be undone on a database that holds data, then applied again.
