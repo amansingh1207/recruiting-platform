@@ -1,3 +1,9 @@
+## Team
+- (Lead 1) Abhishek Singh : https://github.com/Abhishek-Singh-2008
+- (Lead 2) Ajit Yadav : https://github.com/Ajit2908
+- (Lead 3) Aman Singh : https://github.com/amansingh1207
+- (Lead 4) Himanshu Kumar : https://github.com/Himanshu-86
+
 # cps-template
 
 A multi-tenant applicant tracking system: three Node services (`svc-core`,
