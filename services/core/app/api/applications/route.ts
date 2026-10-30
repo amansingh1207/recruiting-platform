@@ -41,10 +41,21 @@ export async function GET(request: Request): Promise<NextResponse> {
   const applications = result.rows;
 
   if (include === "interviews") {
+    // One request for the whole page instead of one per application.
+    const interviews =
+      applications.length > 0
+        ? await schedulingGet<{ application_id: string }[]>(
+            `/interviews?application_ids=${applications.map((a) => a.id).join(",")}`,
+          )
+        : [];
+    const byApplication = new Map<string, unknown[]>();
+    for (const interview of interviews) {
+      const list = byApplication.get(interview.application_id) ?? [];
+      list.push(interview);
+      byApplication.set(interview.application_id, list);
+    }
     for (const application of applications) {
-      application.interviews = await schedulingGet<unknown[]>(
-        `/interviews?application_id=${application.id}`,
-      );
+      application.interviews = byApplication.get(application.id) ?? [];
     }
   }
 

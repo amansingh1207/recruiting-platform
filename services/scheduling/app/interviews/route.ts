@@ -2,12 +2,16 @@ import { NextResponse } from "next/server";
 import { pool } from "@cps-template/shared";
 
 export async function GET(request: Request): Promise<NextResponse> {
-  const applicationId = new URL(request.url).searchParams.get("application_id");
+  const searchParams = new URL(request.url).searchParams;
+  // `application_ids` is a comma-separated list, so a caller can fetch the
+  // interviews for a whole page of applications in one request.
+  const applicationIds = searchParams.get("application_ids")?.split(",").filter(Boolean)
+    ?? [searchParams.get("application_id")];
 
   const result = await pool.query(
     `SELECT id, company_id, application_id, slot_id, created_at
-     FROM interviews WHERE application_id = $1 ORDER BY created_at`,
-    [applicationId],
+     FROM interviews WHERE application_id = ANY($1::uuid[]) ORDER BY created_at`,
+    [applicationIds],
   );
   return NextResponse.json(result.rows);
 }
