@@ -1,0 +1,53 @@
+name: Deploy
+
+# Every push to main deploys core to Railway. The deploy job sets
+# `environment: production`, so GitHub records each run as a deployment;
+# the grader reads deploys and rollbacks from that record only.
+on:
+  push:
+    branches: [main]
+
+# Deploys run one at a time and are never cancelled half-way, so production
+# always ends on the newest commit that finished.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  # The same checks as CI, so a commit that breaks them never reaches production.
+  ci:
+    uses: ./.github/workflows/reusable-ci.yml
+
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+
+      # pnpm must exist before setup-node, because `cache: pnpm` calls it.
+      - run: corepack enable pnpm
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # db/migrate.ts imports @cps-template/shared through its compiled dist/.
+      - run: pnpm exec tsc -b packages/shared
+
+      # The migration runner needs prepared statements and advisory locks, so
+      # it uses the session pooler, never the transaction pooler core runs on.
+      - name: Migrate the production database
+        run: pnpm migrate
+        env:
+          DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+          MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+
+      - name: Deploy core to Railway
+        run: npx --yes @railway/cli@5.67.1 up --ci --service core
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}

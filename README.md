@@ -36,3 +36,23 @@ host. Every database command runs through the compose `db` container.
 - `docs/ARCHITECTURE.md` explains how the three services and the database fit
   together, lists the HTTP endpoints, and says what you must not change.
 - `CLAUDE.md` is empty. Fill it in as you learn the codebase.
+
+## Production
+
+Every push to `main` runs `.github/workflows/deploy.yml`: the CI checks, then
+`pnpm migrate` against the managed database, then `railway up --ci --service
+core`. The deploy job sets `environment: production`, so each run is recorded
+under the repo's Deployments on GitHub. Deploy only this way; a deploy from
+the Railway dashboard or a laptop is not recorded.
+
+The workflow needs, in the repo's `production` environment or repository
+secrets:
+
+- `RAILWAY_TOKEN`: a Railway project token.
+- `MIGRATION_DATABASE_URL`: the Supabase Session pooler string, ending in
+  `?sslmode=no-verify`.
+
+The Railway `core` service itself holds `DATABASE_URL` (the Transaction pooler
+string) and a private `JWT_SECRET`. Its start command is
+`pnpm --dir services/core dev`, its healthcheck path is `/healthz`, and its
+public domain on port 3000 is `production.url` in `deployment.yml`.
