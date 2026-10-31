@@ -3,16 +3,34 @@ import { pool } from "@cps-template/shared";
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 200;
+const JOB_STATUSES = ["open", "closed"];
 
 export async function GET(request: Request): Promise<NextResponse> {
   const companyId = request.headers.get("x-auth-company-id");
   const url = new URL(request.url);
+  const status = url.searchParams.get("status");
   const limit = Math.min(Number(url.searchParams.get("limit") ?? DEFAULT_LIMIT) || DEFAULT_LIMIT, MAX_LIMIT);
   const offset = Number(url.searchParams.get("offset") ?? 0) || 0;
 
+  if (status !== null && !JOB_STATUSES.includes(status)) {
+    return NextResponse.json(
+      { error: { code: "VALIDATION", message: "status must be open or closed" } },
+      { status: 400 },
+    );
+  }
+
+  const params: unknown[] = [companyId];
+  let where = "company_id = $1";
+  if (status) {
+    params.push(status);
+    where += ` AND status = $${params.length}`;
+  }
+  params.push(limit, offset);
+
   const result = await pool.query(
-    "SELECT id, title, description, status, headcount, created_at FROM jobs WHERE company_id = $1 ORDER BY created_at LIMIT $2 OFFSET $3",
-    [companyId, limit, offset],
+    `SELECT id, title, description, status, headcount, created_at FROM jobs
+     WHERE ${where} ORDER BY created_at LIMIT $${params.length - 1} OFFSET $${params.length}`,
+    params,
   );
   return NextResponse.json(result.rows);
 }
