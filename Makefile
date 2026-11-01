@@ -25,7 +25,7 @@ boundaries:
 # --clean --if-exists makes the dump drop each object before recreating it,
 # so a restore works on a database whose tables already exist.
 backup:
-	@mkdir -p backups; file="backups/$$(date -u +%Y-%m-%dT%H-%M-%SZ).sql"; docker compose exec -T db pg_dump -U postgres -d ats --clean --if-exists > "$$file" || { rm -f "$$file"; echo "backup: pg_dump failed" >&2; exit 1; }; echo "backup written to $$file"
+	@mkdir -p backups; file="backups/$$(date -u +%Y%m%dT%H%M%SZ).sql"; docker compose exec -T db pg_dump -U postgres -d ats --clean --if-exists > "$$file" || { rm -f "$$file"; echo "backup: pg_dump failed" >&2; exit 1; }; echo "backup written to $$file"
 
 # FILE= is a dump under backups/, given by name (or as backups/<name>).
 restore:

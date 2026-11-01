@@ -23,8 +23,10 @@ const SNAPSHOT_SQL = `SELECT json_build_object(
   'jobs', (SELECT count(*) FROM jobs),
   'candidates', (SELECT count(*) FROM candidates),
   'applications', (SELECT count(*) FROM applications),
+  'interview_slots', (SELECT count(*) FROM interview_slots),
   'interviews', (SELECT count(*) FROM interviews),
   'notes', (SELECT count(*) FROM notes),
+  'candidate_tags', (SELECT count(*) FROM candidate_tags),
   'northwind_admin', (SELECT count(*) FROM users WHERE email = 'admin@northwind.test'),
   'priya_raman', (SELECT count(*) FROM candidates WHERE name = 'Priya Raman')
 )`;
@@ -38,8 +40,11 @@ describe("backup and restore", () => {
     const created = dumps().filter((f) => !existing.has(f));
     expect(created).toHaveLength(1);
     const dump = created[0];
+    let restored = false;
 
     try {
+      // ISO-8601 basic format, e.g. 20261101T091018Z.sql: no colons, so it is a valid Windows filename.
+      expect(dump).toMatch(/^\d{8}T\d{6}Z\.sql$/);
       expect(statSync(path.join(backupsDir, dump)).size).toBeGreaterThan(0);
       expect(readFileSync(path.join(backupsDir, dump), "utf8")).toContain("CREATE TABLE");
 
@@ -50,8 +55,19 @@ describe("backup and restore", () => {
 
       make("restore", `FILE=${dump}`);
       expect(queryDb(SNAPSHOT_SQL)).toBe(before);
+      restored = true;
     } finally {
-      rmSync(path.join(backupsDir, dump), { force: true });
+      if (restored) {
+        rmSync(path.join(backupsDir, dump), { force: true });
+      } else {
+        // Try once more so the other test files get their seeded data back,
+        // and keep the dump so a failed run can be inspected or restored by hand.
+        try {
+          make("restore", `FILE=${dump}`);
+        } catch {
+          // The test has already failed; the kept dump is the way back.
+        }
+      }
     }
   }, 120_000);
 });
