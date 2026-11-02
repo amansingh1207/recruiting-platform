@@ -55,6 +55,9 @@ migration.
 
 ## Production
 
+Production runs at https://team-03-core.vercel.app: `/healthz` for health and
+`/flags` for the feature flags.
+
 Core runs on Vercel. After each merge to `main`, once the CI workflow passes
 on that commit, `.github/workflows/deploy.yml` runs `pnpm migrate` against the
 managed database and then deploys core with the Vercel CLI. The deploy job
