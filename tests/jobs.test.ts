@@ -57,4 +57,13 @@ describe("jobs", () => {
     const ids = (list.body as { id: string }[]).map((job) => job.id);
     expect(ids).toContain(created.body.id);
   });
+
+  it("rejects a job with a status other than open or closed", async () => {
+    const response = await request(CORE_URL)
+      .post("/api/jobs")
+      .set(authHeader(token))
+      .send({ title: "Data Engineer", status: "archived" });
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("VALIDATION");
+  });
 });
