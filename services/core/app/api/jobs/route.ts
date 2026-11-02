@@ -3,6 +3,7 @@ import { pool } from "@cps-template/shared";
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 200;
+const JOB_STATUSES = ["open", "closed"];
 
 export async function GET(request: Request): Promise<NextResponse> {
   const companyId = request.headers.get("x-auth-company-id");
@@ -32,6 +33,13 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (typeof title !== "string" || title.length === 0) {
     return NextResponse.json(
       { error: { code: "VALIDATION", message: "title is required" } },
+      { status: 400 },
+    );
+  }
+
+  if (status !== undefined && status !== null && (typeof status !== "string" || !JOB_STATUSES.includes(status))) {
+    return NextResponse.json(
+      { error: { code: "VALIDATION", message: "status must be open or closed" } },
       { status: 400 },
     );
   }
