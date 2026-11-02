@@ -1,10 +1,14 @@
 name: Deploy
 
-# Every push to main deploys core to Railway. The deploy job sets
-# `environment: production`, so GitHub records each run as a deployment;
-# the grader reads deploys and rollbacks from that record only.
+# Every merge to main deploys core to Vercel, once CI has passed on it. The
+# deploy job sets `environment: production`, so GitHub records each run as a
+# deployment; the grader reads deploys and rollbacks from that record only.
+# Vercel's own Git deploys are off (services/core/vercel.json), so this job is
+# the one deploy path.
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
 
 # Deploys run one at a time and are never cancelled half-way, so production
@@ -14,17 +18,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The same checks as CI, so a commit that breaks them never reaches production.
-  ci:
-    uses: ./.github/workflows/reusable-ci.yml
-
   deploy:
-    needs: ci
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Only a green CI run from a push to main deploys, never a pull request run.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    # No Docker here: install, migrate, then build and upload with the Vercel CLI.
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
     environment: production
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
+      # The commit CI tested, not whatever main points at now.
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       # pnpm must exist before setup-node, because `cache: pnpm` calls it.
       - run: corepack enable pnpm
@@ -47,7 +55,10 @@ jobs:
           DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
           MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
 
-      - name: Deploy core to Railway
-        run: npx --yes @railway/cli@5.67.1 up --ci --service core
+      - name: Deploy core to Vercel
+        run: |
+          npx --yes vercel@65.1.0 pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes vercel@65.1.0 build --prod --token="$VERCEL_TOKEN"
+          npx --yes vercel@65.1.0 deploy --prebuilt --prod --token="$VERCEL_TOKEN"
         env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
