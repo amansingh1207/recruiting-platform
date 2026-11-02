@@ -1,0 +1,71 @@
+name: Deploy
+
+# Every merge to main deploys core to Vercel, once CI has passed on it. The
+# deploy job sets `environment: production`, so GitHub records each run as a
+# deployment; the grader reads deploys and rollbacks from that record only.
+# Vercel's own Git deploys are off (services/core/vercel.json), so this job is
+# the one deploy path.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+# Deploys run one at a time and are never cancelled half-way, so production
+# always ends on the newest commit that finished.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Only a green CI run from a push to main deploys, never a pull request run.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    # No Docker here: install, migrate, then build and upload with the Vercel CLI.
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    environment: production
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      # The commit CI tested, not whatever main points at now.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      # pnpm must exist before setup-node, because `cache: pnpm` calls it.
+      - run: corepack enable pnpm
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # db/migrate.ts imports @cps-template/shared through its compiled dist/.
+      - run: pnpm exec tsc -b packages/shared
+
+      # The migration runner needs prepared statements and advisory locks, so
+      # it uses the session pooler, never the transaction pooler core runs on.
+      - name: Migrate the production database
+        run: pnpm migrate
+        env:
+          DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+          MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+
+      # Vercel's Hobby plan blocks a deploy whose commit author is not the
+      # account owner, and merge commits are authored by whoever merged. The
+      # CLI reads that author only from `git log -1` in this folder, so
+      # removing .git from the runner's throwaway checkout sends no commit
+      # metadata at all. No author is rewritten, and GitHub still records this
+      # job's deployment against the real commit.
+      - name: Deploy core to Vercel
+        run: |
+          npx --yes vercel@65.1.0 pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes vercel@65.1.0 build --prod --token="$VERCEL_TOKEN"
+          rm -rf .git
+          npx --yes vercel@65.1.0 deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

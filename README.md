@@ -52,3 +52,25 @@ migration.
 - `docs/ARCHITECTURE.md` explains how the three services and the database fit
   together, lists the HTTP endpoints, and says what you must not change.
 - `CLAUDE.md` is empty. Fill it in as you learn the codebase.
+
+## Production
+
+Core runs on Vercel. After each merge to `main`, once the CI workflow passes
+on that commit, `.github/workflows/deploy.yml` runs `pnpm migrate` against the
+managed database and then deploys core with the Vercel CLI. The deploy job
+sets `environment: production`, so each run is recorded under the repo's
+Deployments on GitHub. Deploy only this way: Vercel's Git deploys are turned
+off in `services/core/vercel.json`, and a deploy from the Vercel dashboard or
+a laptop is not recorded.
+
+The workflow needs these repository secrets:
+
+- `VERCEL_TOKEN`: a Vercel access token.
+- `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`: the core project's IDs.
+- `MIGRATION_DATABASE_URL`: the Supabase Session pooler string, ending in
+  `?sslmode=no-verify`.
+
+The Vercel project's root directory is `services/core`. Its production
+environment holds `DATABASE_URL` (the Supabase Transaction pooler string) and
+a private `JWT_SECRET`. Its https domain is `production.url` in
+`deployment.yml`.
