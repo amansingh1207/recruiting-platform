@@ -74,3 +74,7 @@ The Vercel project's root directory is `services/core`. Its production
 environment holds `DATABASE_URL` (the Supabase Transaction pooler string) and
 a private `JWT_SECRET`. Its https domain is `production.url` in
 `deployment.yml`.
+
+To roll back, open a PR that reverts the bad merge (`git revert -m 1
+<merge-sha>`) and merge it; the deploy job then deploys the earlier code. Do
+not use Vercel's dashboard rollback, because GitHub does not record it.
