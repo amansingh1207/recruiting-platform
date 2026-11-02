@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { pool } from "@cps-template/shared";
-import { schedulingGet } from "../../../../../src/lib/internal-http";
+import { listInterviewsForApplications } from "../../../../../src/modules/scheduling/index";
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 200;
@@ -41,12 +41,10 @@ export async function GET(request: Request): Promise<NextResponse> {
   const applications = result.rows;
 
   if (include === "interviews") {
-    // One request for the whole page instead of one per application.
+    // One query for the whole page instead of one per application.
     const interviews =
       applications.length > 0
-        ? await schedulingGet<{ application_id: string }[]>(
-            `/interviews?application_ids=${applications.map((a) => a.id).join(",")}`,
-          )
+        ? await listInterviewsForApplications(applications.map((a) => a.id))
         : [];
     const byApplication = new Map<string, unknown[]>();
     for (const interview of interviews) {
