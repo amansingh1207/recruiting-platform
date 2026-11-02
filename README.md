@@ -29,6 +29,22 @@ already run on 5432 stops `make up`.
 module-boundary check. Nothing Postgres-related needs to be installed on your
 host. Every database command runs through the compose `db` container.
 
+## Feature flags
+
+`GET /flags` (no token) returns every flag as `{ "<name>": true | false }`.
+Flags live in the `feature_flags` table and are read on every request, so a
+change takes effect with no redeploy. To flip one, update its row:
+
+```bash
+# locally
+docker compose exec -T db psql -U postgres -d ats \
+  -c "UPDATE feature_flags SET enabled = true, updated_at = now() WHERE name = 'maintenance_banner'"
+```
+
+In production, run the same `UPDATE` against the managed database (for
+example in the Supabase SQL editor). Add a new flag with an `INSERT` in a new
+migration.
+
 ## Where things are documented
 
 - `docs/PROJECT-BRIEF.md` describes the app and how your team works. Start there.

@@ -46,6 +46,7 @@ Every error body is `{ "error": { "code", "message" } }`. `code` is one of `UNAU
 | --- | --- | --- | --- |
 | GET | `/healthz` | | see "Health endpoint" below |
 | POST | `/auth/login` | `{email, password}` | `{token}` |
+| GET | `/flags` | no token | `{name: boolean}`, every feature flag |
 | GET | `/api/jobs` | paginated | the company's jobs |
 | POST | `/api/jobs` | `{title, description?, status?, headcount?}` | `201`, the job |
 | GET | `/api/candidates` | paginated | the company's candidates |
