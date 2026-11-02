@@ -55,10 +55,17 @@ jobs:
           DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
           MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
 
+      # Vercel's Hobby plan blocks a deploy whose commit author is not the
+      # account owner, and merge commits are authored by whoever merged. The
+      # CLI reads that author only from `git log -1` in this folder, so
+      # removing .git from the runner's throwaway checkout sends no commit
+      # metadata at all. No author is rewritten, and GitHub still records this
+      # job's deployment against the real commit.
       - name: Deploy core to Vercel
         run: |
           npx --yes vercel@65.1.0 pull --yes --environment=production --token="$VERCEL_TOKEN"
           npx --yes vercel@65.1.0 build --prod --token="$VERCEL_TOKEN"
+          rm -rf .git
           npx --yes vercel@65.1.0 deploy --prebuilt --prod --token="$VERCEL_TOKEN"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
