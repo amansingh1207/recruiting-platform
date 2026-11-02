@@ -20,10 +20,10 @@ export function authHeader(token: string): { authorization: string } {
 // Fetches fixture ids the HTTP surface has no direct way to look up (e.g. "an
 // application with an interview"). It runs psql through `docker compose exec`
 // in the db container, never a Postgres client installed on the host.
-export function queryDb(sql: string): string {
+export function queryDb(sql: string, database = "ats"): string {
   return execFileSync(
     "docker",
-    ["compose", "exec", "-T", "db", "psql", "-U", "postgres", "-d", "ats", "-tAc", sql],
+    ["compose", "exec", "-T", "db", "psql", "-U", "postgres", "-d", database, "-tAc", sql],
     { encoding: "utf8" },
   ).trim();
 }
