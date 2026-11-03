@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { pool } from "@cps-template/shared";
+import { updateApplicationStage } from "../../../../../../src/modules/candidates/index";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -22,13 +22,7 @@ export async function PATCH(request: Request, { params }: RouteParams): Promise<
     );
   }
 
-  const result = await pool.query(
-    `UPDATE applications SET stage = $1, updated_at = now()
-     WHERE id = $2 AND company_id = $3
-     RETURNING id, candidate_id, job_id, stage, created_at, updated_at`,
-    [stage, id, companyId],
-  );
-  const application = result.rows[0];
+  const application = await updateApplicationStage(id, companyId, stage);
 
   if (!application) {
     return NextResponse.json(

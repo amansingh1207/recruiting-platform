@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { pool } from "@cps-template/shared";
+import { createNote } from "../../../../../../../src/modules/candidates/index";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -23,11 +23,6 @@ export async function POST(request: Request, { params }: RouteParams): Promise<N
     );
   }
 
-  const result = await pool.query(
-    `INSERT INTO notes (company_id, application_id, author_id, body)
-     VALUES ($1, $2, $3, $4)
-     RETURNING id, application_id, author_id, body, created_at`,
-    [companyId, id, authorId, body],
-  );
-  return NextResponse.json(result.rows[0], { status: 201 });
+  const note = await createNote(companyId, id, authorId, body);
+  return NextResponse.json(note, { status: 201 });
 }

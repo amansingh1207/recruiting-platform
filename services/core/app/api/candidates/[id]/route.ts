@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { pool } from "@cps-template/shared";
+import { getCandidate } from "../../../../../../src/modules/candidates/index";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -8,11 +8,7 @@ interface RouteParams {
 export async function GET(_request: Request, { params }: RouteParams): Promise<NextResponse> {
   const { id } = await params;
 
-  const result = await pool.query(
-    "SELECT id, company_id, name, email, resume_text, resume_uri, created_at FROM candidates WHERE id = $1",
-    [id],
-  );
-  const candidate = result.rows[0];
+  const candidate = await getCandidate(id);
 
   if (!candidate) {
     return NextResponse.json(
