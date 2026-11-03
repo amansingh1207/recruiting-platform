@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { pool } from "@cps-template/shared";
+import { createCandidate, listCandidates, validateNewCandidate } from "../../../../../src/modules/candidates/index";
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 200;
@@ -10,11 +10,8 @@ export async function GET(request: Request): Promise<NextResponse> {
   const limit = Math.min(Number(url.searchParams.get("limit") ?? DEFAULT_LIMIT) || DEFAULT_LIMIT, MAX_LIMIT);
   const offset = Number(url.searchParams.get("offset") ?? 0) || 0;
 
-  const result = await pool.query(
-    "SELECT id, name, email, resume_uri, created_at FROM candidates WHERE company_id = $1 ORDER BY created_at LIMIT $2 OFFSET $3",
-    [companyId, limit, offset],
-  );
-  return NextResponse.json(result.rows);
+  const candidates = await listCandidates(companyId, limit, offset);
+  return NextResponse.json(candidates);
 }
 
 interface CreateCandidateBody {
@@ -26,20 +23,15 @@ interface CreateCandidateBody {
 export async function POST(request: Request): Promise<NextResponse> {
   const companyId = request.headers.get("x-auth-company-id");
   const body = (await request.json().catch(() => ({}))) as CreateCandidateBody;
-  const { name, email, resume_text } = body;
 
-  if (typeof name !== "string" || name.length === 0 || typeof email !== "string" || email.length === 0) {
+  const candidate = validateNewCandidate(body.name, body.email, body.resume_text);
+  if (!candidate) {
     return NextResponse.json(
       { error: { code: "VALIDATION", message: "name and email are required" } },
       { status: 400 },
     );
   }
 
-  const result = await pool.query(
-    `INSERT INTO candidates (company_id, name, email, resume_text)
-     VALUES ($1, $2, $3, COALESCE($4, ''))
-     RETURNING id, name, email, resume_uri, created_at`,
-    [companyId, name, email, typeof resume_text === "string" ? resume_text : null],
-  );
-  return NextResponse.json(result.rows[0], { status: 201 });
+  const created = await createCandidate(companyId, candidate);
+  return NextResponse.json(created, { status: 201 });
 }

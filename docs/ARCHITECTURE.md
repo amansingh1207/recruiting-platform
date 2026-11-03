@@ -16,7 +16,7 @@ svc-core is the only service for outside callers. A frontend, an external client
 
 svc-scheduling and svc-notify are internal and check no token, so they trust every caller. Docker Compose still publishes their ports on your machine, so the visible tests can reach them.
 
-svc-core calls the other services over HTTP through `src/lib/internal-http.ts`, a small `fetch` wrapper. Every call is a direct HTTP request on the Compose network, with no service discovery and no message queue.
+svc-core makes no HTTP calls to the other services. Candidate, scheduling and notification code lives in the modules `src/modules/{candidates,scheduling,notifications}/`, and code outside a module imports only that module's `index.ts`.
 
 `packages/shared` holds the code all three services use: config loading, the Postgres pool, password hashing and JWT signing.
 
