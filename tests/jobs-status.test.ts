@@ -189,23 +189,45 @@ describe("job status", () => {
   });
 
   it("respects limit and offset with a status filter", async () => {
+    // Four fresh open jobs guarantee two full pages, so a handler that ignored
+    // offset (returning page 1 twice) cannot pass by accident.
+    for (let index = 1; index <= 4; index += 1) {
+      await createJob(northwindToken, `Status test: pagination ${index}`);
+    }
+
+    // The seed loads dozens of jobs with one identical created_at, and the
+    // list is ordered by created_at alone, so the tied head of the list has no
+    // stable order between two queries. These four jobs were created one
+    // request at a time, so their timestamps are distinct and they are the
+    // newest rows: paging over that window tests offset without depending on
+    // how Postgres breaks ties.
+    const openJobs = await listAllJobs(northwindToken, "status=open&");
+    const start = openJobs.length - 4;
+
     const first = await request(CORE_URL)
-      .get("/api/jobs?status=open&limit=2&offset=0")
+      .get(`/api/jobs?status=open&limit=2&offset=${start}`)
       .set(authHeader(northwindToken));
     expect(first.status).toBe(200);
-    expect(first.body.length).toBeLessThanOrEqual(2);
-    for (const listed of first.body as Job[]) {
+    const firstPage = first.body as Job[];
+    expect(firstPage.length).toBe(2);
+    for (const listed of firstPage) {
       expect(listed.status).toBe("open");
     }
 
     const second = await request(CORE_URL)
-      .get("/api/jobs?status=open&limit=2&offset=2")
+      .get(`/api/jobs?status=open&limit=2&offset=${start + 2}`)
       .set(authHeader(northwindToken));
     expect(second.status).toBe(200);
-    expect(second.body.length).toBeLessThanOrEqual(2);
-    for (const listed of second.body as Job[]) {
+    const secondPage = second.body as Job[];
+    expect(secondPage.length).toBe(2);
+    for (const listed of secondPage) {
       expect(listed.status).toBe("open");
     }
+
+    const firstIds = firstPage.map((listed) => listed.id);
+    const secondIds = secondPage.map((listed) => listed.id);
+    expect(firstIds.filter((id) => secondIds.includes(id))).toEqual([]);
+    expect(new Set([...firstIds, ...secondIds]).size).toBe(4);
   });
 
   it("rejects an unknown status filter", async () => {
