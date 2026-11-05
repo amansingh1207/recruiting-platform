@@ -48,6 +48,7 @@ For the project overview and architecture details, see `README.md`, `docs/PROJEC
 - Check the working tree before changes. Preserve user edits and do not use destructive Git operations without explicit authorization.
 - Add or update tests for changed behavior where appropriate. Follow the project brief's GitHub workflow: one branch and pull request per issue, with the issue linked in the pull request. For reported defects, follow the milestone brief's required reproduce-test, fix, validation, and evidence sequence.
 - Keep secrets out of source control. Use environment variables and local `.env` configuration; never hardcode credentials or tokens.
+- Commits must not carry an AI co-author line (no `Co-Authored-By` trailer naming an AI assistant). `.claude/settings.json` sets `"attribution": false` for everyone; do not remove it.
 - Follow these instructions throughout the task. Verify repository state and relevant requirements rather than relying on assumptions. Before reporting completion, compare the result with acceptance criteria and accurately state changes, test results, remaining uncertainty, and unverified behavior.
 
 ## Do not touch
