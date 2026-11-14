@@ -1,6 +1,7 @@
 import { pool } from "@cps-template/shared";
 import { listInterviewsForApplications } from "../scheduling/index";
 import type { NewCandidate } from "./candidates";
+import type { Note } from "./notes";
 
 // One row of table applications, as the API returns it.
 export interface Application {
@@ -11,6 +12,14 @@ export interface Application {
   created_at: Date;
   updated_at: Date;
   interviews?: unknown[];
+}
+
+// One application with its candidate, its job and its notes, as
+// GET /api/applications/:id returns it.
+export interface ApplicationDetail extends Application {
+  candidate: { id: string; name: string; email: string };
+  job: { id: string; title: string };
+  notes: Note[];
 }
 
 export interface ApplicationListOptions {
@@ -90,6 +99,50 @@ export async function applyToJob(jobId: string, candidate: NewCandidate): Promis
     [companyId, created.rows[0].id, jobId],
   );
   return application.rows[0];
+}
+
+// Returns the application with its candidate, job and notes (newest first), or
+// null when the company has no application with that id.
+export async function getApplicationDetail(
+  id: string,
+  companyId: string | null,
+): Promise<ApplicationDetail | null> {
+  const result = await pool.query<
+    Application & { candidate_name: string; candidate_email: string; job_title: string }
+  >(
+    `SELECT a.id, a.candidate_id, a.job_id, a.stage, a.created_at, a.updated_at,
+            c.name AS candidate_name, c.email AS candidate_email, j.title AS job_title
+     FROM applications a
+     JOIN candidates c ON c.id = a.candidate_id
+     JOIN jobs j ON j.id = a.job_id
+     WHERE a.id = $1 AND a.company_id = $2`,
+    [id, companyId],
+  );
+  const row = result.rows[0];
+
+  if (!row) {
+    return null;
+  }
+
+  // Seeded notes share one created_at, so id breaks ties for a stable order.
+  const notes = await pool.query<Note>(
+    `SELECT id, application_id, author_id, body, created_at FROM notes
+     WHERE application_id = $1 AND company_id = $2
+     ORDER BY created_at DESC, id DESC`,
+    [id, companyId],
+  );
+
+  return {
+    id: row.id,
+    candidate_id: row.candidate_id,
+    job_id: row.job_id,
+    stage: row.stage,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+    candidate: { id: row.candidate_id, name: row.candidate_name, email: row.candidate_email },
+    job: { id: row.job_id, title: row.job_title },
+    notes: notes.rows,
+  };
 }
 
 // Returns the updated application, or null when the company has none with that id.

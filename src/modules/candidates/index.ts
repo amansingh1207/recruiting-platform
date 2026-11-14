@@ -3,7 +3,7 @@
 export { createCandidate, getCandidate, listCandidates, searchCandidates, validateNewCandidate } from "./candidates";
 export type { Candidate, CandidateSummary, NewCandidate } from "./candidates";
 export { addTag, candidateExistsForCompany, isCandidateId, listTags, removeTag } from "./tags";
-export { applyToJob, listApplications, updateApplicationStage } from "./applications";
-export type { Application, ApplicationListOptions } from "./applications";
+export { applyToJob, getApplicationDetail, listApplications, updateApplicationStage } from "./applications";
+export type { Application, ApplicationDetail, ApplicationListOptions } from "./applications";
 export { createNote } from "./notes";
 export type { Note } from "./notes";
