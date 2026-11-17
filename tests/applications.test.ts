@@ -92,3 +92,72 @@ describe("applications", () => {
     expect(returnedCount).toBe(expectedCount);
   });
 });
+
+describe("application detail", () => {
+  let token: string;
+  let applicationId: string;
+
+  beforeAll(async () => {
+    token = await login(NORTHWIND_ADMIN);
+    const list = await request(CORE_URL).get("/api/applications?limit=1").set(authHeader(token));
+    applicationId = list.body[0].id as string;
+  });
+
+  it("returns the application with its candidate, job and notes newest first", async () => {
+    const older = await request(CORE_URL)
+      .post(`/api/applications/${applicationId}/notes`)
+      .set(authHeader(token))
+      .send({ body: "Detail test: older note" });
+    expect(older.status).toBe(201);
+    const newer = await request(CORE_URL)
+      .post(`/api/applications/${applicationId}/notes`)
+      .set(authHeader(token))
+      .send({ body: "Detail test: newer note" });
+    expect(newer.status).toBe(201);
+
+    const response = await request(CORE_URL).get(`/api/applications/${applicationId}`).set(authHeader(token));
+    expect(response.status).toBe(200);
+
+    const body = response.body;
+    expect(body.id).toBe(applicationId);
+    expect(typeof body.stage).toBe("string");
+    expect(body.candidate.id).toBe(body.candidate_id);
+    expect(typeof body.candidate.name).toBe("string");
+    expect(typeof body.candidate.email).toBe("string");
+    expect(body.job.id).toBe(body.job_id);
+    expect(typeof body.job.title).toBe("string");
+
+    const notes = body.notes as { id: string; application_id: string; created_at: string }[];
+    expect(notes[0].id).toBe(newer.body.id);
+    expect(notes[1].id).toBe(older.body.id);
+    for (const note of notes) {
+      expect(note.application_id).toBe(applicationId);
+    }
+    for (let index = 1; index < notes.length; index += 1) {
+      expect(Date.parse(notes[index - 1].created_at)).toBeGreaterThanOrEqual(Date.parse(notes[index].created_at));
+    }
+  });
+
+  it("answers 404 for another company's application", async () => {
+    const acmeApplicationId = queryDb(
+      "SELECT a.id FROM applications a JOIN companies c ON c.id = a.company_id WHERE c.name = 'Acme Hiring' LIMIT 1",
+    );
+    expect(acmeApplicationId).not.toBe("");
+
+    const response = await request(CORE_URL).get(`/api/applications/${acmeApplicationId}`).set(authHeader(token));
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe("NOT_FOUND");
+  });
+
+  it("answers 404 for an unknown application id", async () => {
+    const response = await request(CORE_URL).get(`/api/applications/${randomUUID()}`).set(authHeader(token));
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe("NOT_FOUND");
+  });
+
+  it("requires a token to read an application", async () => {
+    const response = await request(CORE_URL).get(`/api/applications/${applicationId}`);
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe("UNAUTHENTICATED");
+  });
+});
