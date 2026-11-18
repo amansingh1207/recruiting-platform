@@ -4,9 +4,9 @@ This document is the visual and interaction contract for the frontend. It covers
 required flows: sign in, open jobs, candidate search, applications by stage, move stage, and
 application detail with notes. If a page disagrees with this document, the page is wrong.
 
-The approved "Combined" study is the visual reference: a light canvas, an indigo accent, one
-dark navigation rail, tinted stage headers and dense tables. This document turns that study into
-tokens and component rules. Where the study shows something the product cannot honestly support,
+The reference mockup is the visual reference: a light canvas, an indigo accent, one dark
+navigation rail, tinted stage headers and dense tables. This document turns that mockup into
+tokens and component rules. Where the mockup shows something the product cannot honestly support,
 section 15 says what changes.
 
 ## 1. Purpose and scope
@@ -31,8 +31,9 @@ section 15 says what changes.
 ### How to read a spec
 
 Sizes are CSS pixels at 100% zoom. A measurement may move by 1px for optical alignment; a colour
-may not. Component states are listed in the order hover, focus, active, disabled. "Study" means
-the approved mockup; "app" means the shipped UI.
+may not. Component states are listed in the order hover, focus, active, disabled. "Mockup" means
+the visual reference used to design the app; it is not in this repository. "App" means the
+shipped UI.
 
 ## 2. Principles
 
@@ -60,14 +61,12 @@ There is one theme; nothing overrides the block at runtime.
   There is no `--indigo-500`. If a component needs a colour that has no token, the component is
   probably inventing a pattern; raise it in review instead of adding a hex value.
 - CSS Modules consume `var(--token)` only. The only permitted literal colours are inside SVG
-  icon artwork and the two approved gradients (the sign-in aside and the content glow in the
-  shell).
+  icon artwork and the three gradients defined in §10.4 and §10.5.
 - Changing a token value is a system change: it needs a review and a line in the changelog.
 - The complete copy-paste block is Appendix A. Sections 4 to 9 explain when to use each group.
 
-One value is derived rather than tokenised, and it is documented where it is used: the active nav
-background (`rgba(72, 63, 173, .48)` over the rail, which resolves to `#2B275D`). The white count
-pill on a tinted stage header has its own token, `--stage-pill-bg`.
+The active nav background is the `--rail-active` token (§4.3), and the white count pill on a
+tinted stage header is `--stage-pill-bg` (Appendix A). Both are defined values, not derived ones.
 
 ## 4. Colour
 
@@ -103,8 +102,9 @@ which carry no meaning on their own. Input placeholders use `--text-muted` (4.83
 
 Rules:
 
-- One primary action per view. On the jobs page that is "Open board"; on the detail page it is
-  "Move stage"; on sign in it is "Sign in".
+- At most one primary action per view. Sign in has "Sign in"; the detail page has "Add note".
+  Jobs and the pipeline have none: on jobs the job title is the row link into the board, and on
+  the pipeline Move is a per-card secondary control. A view with no primary action is normal.
 - Indigo is never a status colour. Success and danger have their own pairs; the six stages have
   theirs (§4.5).
 - Links inside body copy use `--primary-soft-text` and are always underlined. Links in tables use
@@ -123,6 +123,7 @@ Rules:
 | `--rail-muted` | `#7C828D` | Plan label, role, support text (4.89:1 on rail) |
 | `--rail-active` | `rgba(72, 63, 173, .48)` | Active nav item background |
 | `--rail-active-text` | `#E9EBFF` | Active nav label and count |
+| `--rail-focus` | `#B9BEFF` | Focus ring inside the rail (10.68:1 on `--rail`) |
 
 The rail is navigation and identity only. No data, no stage colour, no count badges.
 
@@ -139,14 +140,14 @@ Additional error tokens: `--danger-strong #D92D20` for an invalid field border,
 `--danger-border #FECDCA` for the error container, `--danger-ring rgba(217, 45, 32, .12)` for
 the invalid field focus halo.
 
-A warning pair and an info pair existed in the study. No shipped screen needs either: "needs
+A warning pair and an info pair existed in the mockup. No shipped screen needs either: "needs
 attention" and "offer pending" are stage states, and stages have their own colours (§4.5). They
 are not defined, so nobody can reach for them by accident.
 
-Status badges use the pair directly: `background: var(--{status}-bg); color: var(--{status});`
-with a 5px dot of the same colour and a text label. A status is never communicated by colour
-alone; the label is required. Closed jobs are neutral, not a third status: `--surface-2` fill
-with `--text-secondary` text.
+Open jobs and errors use their pair directly: open is `--success-bg` with `--success` text, an
+error is `--danger-bg` with `--danger` text, each with a 5px dot of the same colour and a text
+label. A status is never communicated by colour alone; the label is required. Closed jobs are
+neutral, not a third status: `--surface-2` fill with `--text-secondary` text.
 
 ### 4.5 Stages
 
@@ -213,8 +214,8 @@ Two rules follow from the table:
 - **Do** use `--canvas` for the page and `--surface` for the card, so the card edge is visible
   even before the border.
 - **Do** keep stage colours reserved, even in charts or illustrations.
-- **Do not** introduce gradients except the two approved ones: the sign-in aside and the 5%
-  indigo glow at the top of the content area.
+- **Do not** introduce gradients except the three from the mockup, defined in §10.4 and §10.5:
+  the sign-in aside, the sign-in canvas glow and the content glow.
 - **Do not** use pure black (`#000`) or pure grey text. The text token is slightly blue-black to
   match Inter on white.
 - **Do not** use a semantic colour for decoration. A red dot that is not an error is a bug.
@@ -249,7 +250,7 @@ weights below 450 look thin on light backgrounds at small sizes.
 | Micro | 10.5 / 1.2 | 650 | 0.05em, uppercase | Column headers, eyebrows, menu labels |
 | Badge | 10.5 / 1.2 | 600 | 0 | Badges, compact metadata |
 
-10.5px is the floor. The study used 9–9.5px in a few places; those are retired. If content does
+10.5px is the floor. The mockup used 9–9.5px in a few places; those are retired. If content does
 not fit at the floor, shorten the content or drop a column, do not shrink the type.
 
 ### 5.3 Weight rules
@@ -257,9 +258,9 @@ not fit at the floor, shorten the content or drop a column, do not shrink the ty
 | Weight | Token name in code | Use |
 | --- | --- | --- |
 | 450 | book | Body, table data, captions |
-| 500 | regular | Compact metadata, role chips |
-| 550 | medium | Table primary cells, buttons, tabs, note names |
-| 600 | semibold | Badges, note authors, board card names |
+| 500 | regular | Compact metadata |
+| 550 | medium | Table primary cells, buttons, tabs |
+| 600 | semibold | Badges, board card names |
 | 650 | bold | Titles, panel headers, table headers, avatar initials |
 
 ### 5.4 Numerals and dates
@@ -276,7 +277,7 @@ not fit at the floor, shorten the content or drop a column, do not shrink the ty
   micro role (column headers, eyebrows, menu section labels).
 - Prose is capped at 72 characters per line. Table cells and metadata truncate with an ellipsis
   and expose the full value in `title`.
-- Buttons are verbs: "Open board", "Move stage", "Add note", "Try again".
+- Actions are verbs: "Open board" (a row link), "Move stage", "Add note", "Try again".
 - No exclamation marks. No "Oops", "Uh oh" or "Whoops". No italics for emphasis.
 - Links are underlined at rest inside prose and underline on hover everywhere else.
 
@@ -294,7 +295,7 @@ Rules:
 
 - Nested surfaces step down one size: a 10px panel holds 8px cards; a 10px column holds 8px
   cards; an 8px card holds 6px controls. Do not do arithmetic on padding; use the next step.
-- The study mixed 7px and 9px radii. They collapse to 8px and 10px; there are no one-off radii.
+- The mockup mixed 7px and 9px radii. They collapse to 8px and 10px; there are no one-off radii.
 - Pills are reserved for status and people. A rectangular button never becomes a pill.
 - Avatars and dots are circles at every size.
 
@@ -304,7 +305,11 @@ Rules:
 
 Spacing sits on a 2px grid. The preferred steps are 4, 8, 12, 16, 20, 24, 32, 40, 48 and 64.
 Values 2, 6, 10 and 14 are allowed for component internals: icon-to-label gaps, badge padding,
-board card padding, table cell padding. A value such as 13px or 22px is a bug.
+board card padding, table cell padding. A spacing value such as 13px, 17px or 22px is a bug.
+
+Sizes are not spacing. A 3px separator dot, a 5px status dot, a 16px icon and a 1.5px stroke are
+dimensions, not gaps, and take whatever value looks right. The grid rule governs space between
+elements.
 
 ### 7.2 Layout metrics
 
@@ -326,7 +331,7 @@ board card padding, table cell padding. A value such as 13px or 22px is a bug.
 | Field height | 36px | `--control-h` |
 | Button height | 32px (28px small) | `--btn-h`, `--btn-h-sm` |
 | Icon button | 32 × 32px | — |
-| Avatar sizes | 26px note, 28px card, 32px table and shell, 52px detail | — |
+| Avatar sizes | 28px card, 32px table and shell, 52px detail | — |
 | Icon sizes | 16px standard, 14px in buttons, 12px in dense metadata | — |
 
 A dash in the Token column means the value is written inline in the CSS Module, because it is used
@@ -334,7 +339,7 @@ in one component only. Everything else reads its token, so a layout change is on
 
 ### 7.3 Density rules
 
-- Interactive rows never go below 40px; data rows are 48px.
+- Table rows are 48px. An interactive table row never drops below 40px.
 - Cards in a board column stack with an 8px gap.
 - Table cells use 14px horizontal padding; panels use 16px; cards use 10px.
 - A toolbar is 32px high with 8px gaps. It sits 16px above the content it filters.
@@ -347,7 +352,7 @@ in one component only. Everything else reads its token, so a layout change is on
 | 1440px and up | Full shell; board shows six columns with room to breathe |
 | 1120–1439px | Full rail; board columns shrink to their 220px minimum |
 | 768–1119px | Rail collapses to 64px icon rail with tooltips; board scrolls horizontally |
-| Below 768px | Rail becomes an off-canvas drawer; tables scroll inside their card; top bar hides page-level search; page padding drops to 16px |
+| Below 768px | Rail becomes an off-canvas drawer; tables scroll inside their card; page actions wrap below the `h1`; page padding drops to 16px |
 
 The app targets 1280, 768 and 375 widths for QA. The pipeline board is the only screen that
 scrolls horizontally by design.
@@ -361,8 +366,8 @@ Five layers, no improvisation. A new stacking context takes one of these values.
 | `--z-sticky` | 10 | Top bar, table header inside a scrolling card |
 | `--z-menu` | 40 | Move menu, popovers |
 | `--z-toast` | 60 | Toasts, above menus |
-| `--z-skip` | 100 | Skip link when focused |
 | `--z-drawer` | 80 | Rail drawer below 768px |
+| `--z-skip` | 100 | Skip link when focused |
 
 Rules: no `z-index` above 100; no negative values; a menu never renders under the top bar; a
 toast never renders under a menu. Positioned elements that do not need a layer do not get one.
@@ -437,7 +442,9 @@ Rules:
   Settings or Help item until those pages exist. No count pills: the API has no totals.
 - Nav item: 34px high, 6px radius, 10px horizontal padding, 8px icon-to-label gap, 13px label.
   Hover uses `--rail-hover`; active uses `--rail-active` with `--rail-active-text`.
-- Footer: 50px, 32px avatar, name at 12/600, role at 10.5px, sign-out icon button on the right.
+- Footer: 50px, 32px avatar with the generic person icon, the signed-in email at 12/600
+  (truncated) and the role at 10.5px, sign-out icon button on the right. The API has no display
+  name; do not invent one.
 
 ### 10.2 Top bar
 
@@ -449,19 +456,25 @@ Rules:
 
 ### 10.3 Page header
 
-- Eyebrow (optional): 10.5px uppercase with a 6px status dot.
-- `h1`: 24/650, 5px below the eyebrow.
+- Eyebrow (optional): 10.5px uppercase with a 5px status dot.
+- `h1`: 24/650, 6px below the eyebrow.
 - Meta line: 12px `--text-muted`, items separated by a 3px dot.
 - Actions: right-aligned, 8px gap, one primary at most.
 - 20px below the header comes the tabs row or the toolbar.
 
 ### 10.4 Sign in
 
-- Full-viewport canvas with the same 5% indigo glow.
-- One card, 980px wide: form column `1fr`, aside 420px, 14px radius, `--shadow-modal`.
-- Form padding 40px. Aside padding 32px, dark gradient, grid texture and no fake testimonials
-  (section 15). The aside carries the product name, one sentence about the six flows and three
-  factual capability lines. No invented customer quote, logo or compliance badge.
+- Full-viewport `--canvas` with its own glow:
+  `radial-gradient(800px 400px at 50% -10%, rgba(72, 63, 173, .06), transparent 70%)`.
+- One card, 980px maximum width: form column `1fr`, aside 420px, 14px radius,
+  `--shadow-modal`. Below 768px the aside is hidden and the card takes the full width minus 16px
+  margins.
+- Form padding 40px (24px below 768px). Aside padding 32px. The aside background is
+  `radial-gradient(460px 340px at 100% 0%, rgba(94, 106, 210, .32), transparent 70%),
+  linear-gradient(180deg, #121318, #0C0D10)`, with a 36px grid of 1px
+  `rgba(255, 255, 255, .035)` lines masked to fade out by 78%. No fake testimonials (section 15):
+  the aside carries the product name, one sentence about the six flows and three factual
+  capability lines. No invented customer quote, logo or compliance badge.
 - The card is the only place a 14px radius and `--shadow-modal` appear.
 
 ### 10.5 Scrolling
@@ -471,6 +484,9 @@ Rules:
 - Tables scroll horizontally only below 768px, inside the card, with the card border clipping the
   scroll.
 - The board scrolls horizontally below 1120px. Vertical page scroll stays with the page.
+- The content column carries the mockup glow:
+  `radial-gradient(900px 300px at 70% -10%, rgba(72, 63, 173, .05), transparent 70%)` over
+  `--canvas`. It is the only decorative background in the signed-in shell.
 
 ## 11. Components
 
@@ -478,11 +494,11 @@ Rules:
 
 | Component(s) | Lives in | Used by |
 | --- | --- | --- |
-| Button, IconButton, Field, Badge, Avatar, Panel, Tabs, Pager, Skeleton, EmptyState, Alert, Toast | `app/_components/` (#63) | Shared primitives |
+| Button, IconButton, Field, Textarea, SearchInput, Badge, Avatar, Panel, Table, Tabs, Pager, Skeleton, Spinner, EmptyState, Alert, ErrorState, Toast | `app/_components/` (#63) | Shared primitives |
 | AppShell, Rail, TopBar, PageHeader | `app/_components/` (#63) | Every signed-in page |
 | SignInCard | `app/login/` (#64) | Sign in |
 | JobsTable | `app/jobs/` (#60) | Jobs |
-| CandidatesTable, SearchField | `app/candidates/` (#65) | Candidates |
+| CandidatesTable | `app/candidates/` (#65) | Candidates |
 | Board, BoardColumn, ApplicationCard | `app/jobs/[id]/applications/` (#61) | Pipeline |
 | MoveMenu | same route (#66) | Pipeline |
 | DetailHeader, FactsPanel, NotesPanel, NoteComposer | `app/applications/[id]/` (#62, #67) | Detail |
@@ -508,11 +524,11 @@ Page components compose primitives. They do not re-implement a button, a badge o
 | Danger | `--danger` | `--on-danger` | transparent | `--danger-hover` |
 
 States: focus adds the 3px ring and a primary border; disabled is 45% opacity with
-`cursor: not-allowed` and no hover; loading keeps the label, swaps the leading icon for a 14px
-spinner and sets `aria-busy="true"`. Loading also disables the button.
+`cursor: not-allowed` and no hover; loading keeps the label and shows a 14px spinner before it,
+setting `aria-busy="true"`. Loading also disables the button.
 
-Rules: one primary per view; destructive actions use the danger variant and a confirmation;
-buttons never sit inside table rows (use a row link and a toolbar action instead).
+Rules: at most one primary per view; destructive actions use the danger variant and a
+confirmation; buttons never sit inside table rows (use a row link and a toolbar action instead).
 
 ### 11.3 Inputs
 
@@ -549,13 +565,11 @@ buttons never sit inside table rows (use a row link and a toolbar action instead
 **Tabs**
 
 - Container: 1px `--border` bottom, 2px gap between tabs.
-- Tab: 38px high, 0 12px padding, 13/550 `--text-muted`, 6px gap to a count pill.
-- Count: 10.5px tabular, `--surface-2` pill with `--text-secondary` text; active count uses
-  `--primary-soft` and `--primary-soft-text`.
+- Tab: 38px high, 0 12px padding, 13/550 `--text-muted`.
 - Active: `--text`, 2px `--primary` bottom border pulled down 1px.
 - Hover: text darkens to `--text`, no underline.
-- Tabs that switch panels use `role="tablist"`, `aria-selected`, and arrow-key navigation.
-  Tabs that filter a list are buttons with `aria-pressed`; they are not ARIA tabs.
+- Tabs filter a list: they are buttons with `aria-pressed`, not ARIA tabs. No counts in the tab
+  labels; the API returns no totals, so a tab count would be a lie.
 
 **Breadcrumb** — 12px, separators `--text-faint`, links hover to `--text`, final crumb is
 `--text` at 13/550. One line, truncating the middle crumb first.
@@ -564,9 +578,9 @@ buttons never sit inside table rows (use a row link and a toolbar action instead
 
 **Badge**
 
-- 22px high, 0 8px padding, pill, 10.5/600, 5px dot, 5px gap.
+- 22px high, 0 8px padding, pill, 10.5/600, 5px dot, 6px gap.
 - Variants: six stages, open (`--success` pair), closed (`--surface-2` background with
-  `--text-secondary` text). There is no fifth status variant; those are all the states the API
+  `--text-secondary` text). There is no separate semantic badge; those are all the states the API
   has.
 - The label is always present and capitalised: "Applied", "Interview", "Open", "Closed".
 
@@ -580,7 +594,7 @@ issue, they get a spec then.
   are not used.
 - Circle, `--primary-soft` background, `--primary-soft-text` initials, 650 weight, uppercase.
 - Initials: first letter of the first two words; a single word uses its first two letters.
-- Sizes 26, 28, 32, 52. A 1px `--avatar-ring` keeps the avatar separated from white.
+- Sizes 28, 32, 52. A 1px `--avatar-ring` keeps the avatar separated from white.
 - If a candidate or user has no name, render a generic person icon, never a blank circle.
 
 ### 11.6 Tables
@@ -610,7 +624,7 @@ issue, they get a spec then.
 
 - Grid of six equal columns, 10px gap, aligned to the top, 220px minimum.
 - Column: `--surface-2`, 1px `--border`, 10px radius, 8px padding, minimum height 420px.
-- Column header: 30px tinted pill, 6px radius, 6px stage dot, 11.5/650 stage colour, count pill
+- Column header: 30px tinted pill, 6px radius, 5px stage dot, 11.5/650 stage colour, count pill
   on the right. No add-candidate button: the flow does not create applications.
 - Card: white, 1px `--border`, 8px radius, 10px padding, `--shadow-card`.
   - Top row: 28px avatar, name 13/600, email 11.5 `--text-muted`, truncated.
@@ -618,13 +632,15 @@ issue, they get a spec then.
   - No drag handle. Dragging is not implemented, so the grip is not drawn.
   - Hover: `--border-hover` and `--shadow-card-hover`. The whole card opens the detail page; Move
     stops propagation.
-- Column lists show the first six cards and a "Show 12 more" button that expands the column.
-  It loads nothing and must say what it does.
+- Column lists show the first six cards and a "Show N more" button, where N is the number of
+  cards left in that column. It expands the column in place; it loads nothing, because every card
+  is already in memory.
 - Empty column: 1px dashed `--border-dashed`, 6px radius, centred icon and two lines, filling the
-  column's minimum height. Every stage must survive being empty; the seed can leave Offer and
-  Hired at zero.
-- The board loads one job's applications (up to the API's 200 cap). If the cap is reached, the
-  footer says "Showing the first 200 applications" instead of pretending the list is complete.
+  column's minimum height. Every stage must survive being empty; a column with zero cards is a
+  normal state, not an error.
+- The board loads one job's applications with `limit`/`offset`, 200 per request, and keeps
+  requesting until the job is exhausted. Column counts are the true number of loaded rows per
+  stage, and a card is never hidden behind a cap.
 
 ### 11.8 Move menu
 
@@ -647,21 +663,24 @@ issue, they get a spec then.
 - Body: 16px padding. Sections inside a panel are separated by 1px `--border-subtle`, not by
   extra cards.
 - Detail grid: fluid main column and a 316px aside, 16px gap, aligned to the top.
-- Facts: two-column grid, 14px 22px gaps. Label 10.5/650 uppercase `--text-muted`, value
+- Facts: two-column grid, 14px 20px gaps. Label 10.5/650 uppercase `--text-muted`, value
   13/550 `--text`.
+- FactsPanel, in order: job title, current stage, applied date, last updated. The candidate name,
+  email and 52px avatar are the page header, not a fact row.
 - The detail page uses the same 24px page padding and a 56px header row with the 52px avatar.
 
 ### 11.10 Notes
 
-- Newest first. Each note: 26px avatar, 8px gap, name 11.5/600, role chip 10.5/500 in
-  `--surface-2`, relative time 11.5 `--text-muted`, body 13/1.55 `--text-secondary`.
+- Newest first. Each note is the body 13/1.55 `--text-secondary` with the relative time 11.5
+  `--text-muted` on the line above. No author name, avatar or role chip: the response carries
+  `author_id` and nothing joins it to an email, so the UI does not guess who wrote it.
 - Notes are separated by 1px `--border-subtle`; the first note has no top border.
 - Empty notes: one sentence and the composer. No illustration.
 - Composer: 1px `--border-strong`, 8px radius; focus-within adds `0 0 0 3px var(--ring-soft)`.
   Textarea 88px minimum. Footer holds the hint (⌘↵ on macOS, Ctrl+Enter elsewhere) and a small
   primary "Add note".
 - "Add note" is disabled when the text is empty or a save is in flight. On success the textarea
-  clears, the new note appears at the top labelled "You" and "just now", and a toast confirms.
+  clears, the new note appears at the top with "just now", and a toast confirms.
 - On failure the text is kept, the button re-enables and an inline error appears under the
   composer. Losing a drafted note is never acceptable.
 
@@ -676,14 +695,15 @@ issue, they get a spec then.
 
 **Empty**
 
-- Icon in a 40px `--surface-2` circle, title 14/600, one sentence at 13 `--text-muted`, optional
-  one secondary action.
-- The copy says why it is empty and what to do: "No closed jobs yet. Close a job to see it here."
+- Icon in a 40px `--surface-2` circle, 20px glyph, title 14/600, one sentence at 13 `--text-muted`,
+  optional one secondary action.
+- The copy says why it is empty and what to do: "No closed jobs yet. Switch to Open to see active
+  jobs."
 - Empty is not an error. It never uses danger colours and never says "failed".
 
 **Error**
 
-- Inline container: `--danger-bg`, 1px `--danger-border`, 10px radius, 14px padding, 28px icon.
+- Inline container: `--danger-bg`, 1px `--danger-border`, 10px radius, 14px padding, 20px icon.
 - Title 13/600 in `--danger`, body 12/1.5 in `--danger`, one secondary "Try again" button.
 - Local to the data that failed; the rest of the page stays usable. Never a full-page takeover.
 - Network and server errors use this pattern. A 401 is different: it clears the token and
@@ -698,28 +718,29 @@ issue, they get a spec then.
 **Toast**
 
 - Dark `--rail` background, `--rail-text`, 8px radius, `--shadow-pop`, 10px 12px padding,
-  12px text, 18px success circle or danger icon.
+  12px text, 16px success circle or danger icon.
 - Bottom right, 24px from the edges, stacked up to three, auto-dismiss after 4s, hover pauses.
 - `role="status"` for success, `role="alert"` for failures. Toast text repeats the action:
   "Moved to Interview", "Couldn't move. Check your connection and try again."
 
 ### 11.12 Icons
 
-- One inline SVG sprite, 16 × 16 viewBox, 1.5px stroke, round caps and joins, `currentColor`.
-- Sizes: 16px standard, 14px in buttons and fields, 12px in dense metadata.
+- One inline SVG icon set, each glyph a 16 × 16 viewBox, 1.5px stroke, round caps and joins,
+  `currentColor`.
+- Sizes: 16px standard, 14px in buttons and fields, 12px in dense metadata, 20px in alert and
+  empty-state containers.
 - Icons are decorative by default (`aria-hidden="true"`); icon-only buttons carry an
   `aria-label`.
-- No icon library dependency. New icons are added to the sprite with the same stroke rules.
+- No icon library dependency. New icons are added to the set with the same stroke rules.
 - No filled icons except the status dot, which is a circle, not an icon.
 
-The complete set, fifteen glyphs, no more:
+The complete set, fourteen glyphs, no more:
 
 | Name | Used by |
 | --- | --- |
 | `briefcase` | Jobs rail item, jobs empty state |
 | `users` | Candidates rail item |
 | `search` | Search field |
-| `file-text` | Resume indicator, detail panel |
 | `user` | Avatar fallback |
 | `mail` | Candidate email in detail |
 | `calendar` | Applied / updated dates |
@@ -731,7 +752,7 @@ The complete set, fifteen glyphs, no more:
 | `inbox` | Empty state |
 | `log-out` | Sign out in the rail footer |
 
-If a screen needs a sixteenth icon, add it here in the same PR. An icon that is not in this table
+If a screen needs a fifteenth icon, add it here in the same PR. An icon that is not in this table
 does not exist.
 
 ### 11.13 Screen composition
@@ -743,7 +764,7 @@ states that must exist before the issue closes.
 | --- | --- | --- | --- |
 | `/login` | SignInCard | Button, Field, Alert | default, invalid credentials, submitting, network error |
 | `/jobs` | JobsTable | PageHeader, Tabs, Badge, Pager, Skeleton, EmptyState, Alert | loading, empty, error |
-| `/candidates` | CandidatesTable, SearchField | PageHeader, Avatar, Pager, Skeleton, EmptyState, Alert | loading, no results, empty, error |
+| `/candidates` | CandidatesTable | PageHeader, SearchInput, Avatar, Pager, Skeleton, EmptyState, Alert | loading, no results, empty, error |
 | `/jobs/[id]/applications` | Board, BoardColumn, ApplicationCard, MoveMenu | PageHeader, Avatar, Badge, EmptyState, Alert, Toast | loading, empty column, empty board, error, moving, move failed |
 | `/applications/[id]` | DetailHeader, FactsPanel, NotesPanel, NoteComposer | Avatar, Badge, Button, Alert, Toast | loading, not found, error, note saving, note failed |
 
@@ -773,8 +794,8 @@ for everyone.
   `--rail-focus` because indigo on `--rail` is too dim.
 - **Keyboard.** Every action reachable by Tab in visual order. The move menu is operable with
   Enter, Space, arrows and Escape. A skip link jumps to the main region.
-- **Landmarks and headings.** One `header`, one `nav`, one `main`; one `h1` per page; panel
-  titles are `h2`; no heading levels skipped.
+- **Landmarks and headings.** Signed-in pages have one `header`, one `nav` and one `main`;
+  sign-in has one `main`. One `h1` per page; panel titles are `h2`; no heading levels skipped.
 - **Tables.** Real `<table>`, `<th scope="col">`, a caption or `aria-label`, and a real link in
   the primary cell.
 - **Forms.** Every input has a `<label for>`. Errors use `aria-invalid` and `aria-describedby`.
@@ -812,9 +833,9 @@ for everyone.
 | `CONFLICT` | "Someone else changed this first. Refresh and try again." | Refresh action |
 | `INTERNAL` | "Something went wrong on our side. Try again." | Retry the request |
 
-**People labels.** Users have an email and a role, not a display name. Derive a label from the
-email local part: `admin` → "Admin", `recruiter1` → "Recruiter 1", `interviewer2` →
-"Interviewer 2". Candidates always use `candidates.name`, which is real.
+On the sign-in form, a `401` from `POST /auth/login` means wrong credentials, not an expired
+session: show "Email or password is incorrect." The `UNAUTHENTICATED` row applies to calls made
+from signed-in pages.
 
 **Workspace label.** The JWT carries `company_id`, not a company name and no endpoint exposes
 one. Until one does, derive the workspace label from the signed-in email domain:
@@ -823,44 +844,48 @@ user must not see it.
 
 ## 15. Data contracts and honest UI
 
-The study was drawn before the API was checked. This section is the reconciliation: what the
-API returns, what the UI may show, and what must change.
+The reference mockup was drawn before the API was checked. This section is the reconciliation:
+what the API returns, what the UI may show, and what must change.
 
 ### 15.1 What each screen can show
 
 | Screen | Available | Shown | Not available, not shown |
 | --- | --- | --- | --- |
-| Jobs | `id, title, description, status, headcount, created_at` | Job title (+ description if non-empty), status, headcount, created date, open action | Application counts, hiring manager, location, salary |
-| Candidates | `id, name, email, resume_uri, created_at` | Initials, name, email, resume indicator, added date, open action | Current stage, application count, tags, photos |
-| Board | `applications`, plus a job filter and candidate join (see 15.2) | Six columns, true counts, cards with name/email/updated age | Photos, tags, interview chips, drag and drop |
-| Detail | Application + candidate + job + notes (#59), resume text | Facts, resume preview, notes, composer | Stage history, interviews, tags |
-| Notes | `id, body, created_at, author_id` (+ author join) | Body, relative time, derived author label | Display names, avatars |
+| Jobs | `id, title, description, status, headcount, created_at` | Job title (+ description if non-empty), status, headcount, created date, row link to the board | Application counts, hiring manager, location, salary |
+| Candidates | `id, name, email, resume_uri, created_at`; `GET /api/candidates/search?q=` searches name, email and resume text, at most 50 with no paging | Initials, name, email, resume indicator, added date; search results replace the paged list | Current stage, application count, tags, photos, candidate profile |
+| Board | `applications` (paged); `?job_id=` and candidate name require #70 | Six columns, true counts, cards with name/email/updated age | Photos, tags, interview chips, drag and drop |
+| Detail | Application + candidate + job + notes (#69) | Facts, notes, composer | Resume text, note authors, stage history, interviews, tags |
+| Notes | `id, body, created_at, author_id` | Body, relative time | Author name, avatar, role chip |
 
 Seed reality the design must survive: jobs are titled `Job 1`…`Job 60`, all seeded jobs are open,
 candidate names are `Candidate 1`…`Candidate 4999` except `Priya Raman`, descriptions and
-`resume_uri` are empty, and the board's stage counts are random rather than the study's
+`resume_uri` are empty, and the board's stage counts are random rather than the mockup's
 52/31/17/0/3/79. The design must look intentional with plain data.
 
-### 15.2 Required API changes
+### 15.2 API status
 
-These are not part of #58. Each needs its own issue and PR before the pages it blocks.
+These are not part of #58. Item 2 has landed; items 1 and 3 still need work before the pages they
+block.
 
-1. **Applications by job, with candidate identity (#61).** `GET /api/applications` filters by
-   `stage` only and returns `candidate_id`, not a name. The list is capped at 200 across 6,000
-   seeded applications, so the board cannot filter by job or label its cards client-side. Add
-   `?job_id=` and return `candidate_name` and `candidate_email` per row. This needs its own issue
-   and PR before #61; it is a read-only change in `listApplications`.
-2. **Application detail (#59, #62, #67).** `GET /api/applications/{id}` must return
-   `candidate { id, name, email, resume_text, resume_uri }`, `job { id, title }` and
-   `notes[]` with `author { id, email, role }` beside `body` and `created_at`. Without
-   `resume_text` the resume panel has nothing to show; without the author join the notes read
-   "Teammate".
-3. **Totals.** No list endpoint returns a total, so the UI cannot say "2,500 candidates" or
-   "Page 3 of 50". Until an endpoint does, pagination is previous/next with "Showing 51–100".
+1. **Required — applications by job, with candidate identity (#70, blocks #61 and #66).**
+   `GET /api/applications` filters by `stage` only, returns `candidate_id` rather than a name,
+   and holds at most 200 rows per request. A seeded job has about 200 applications, so the board
+   must page with `limit`/`offset` until a short page arrives. Add `?job_id=` plus
+   `candidate_name` and `candidate_email` on each row. Read-only change in `listApplications`,
+   scoped by `company_id`; another company's job returns an empty list. Tracked as #70; it lands
+   before #61.
+2. **Landed — application detail (#69).** `GET /api/applications/{id}` returns
+   `candidate { id, name, email }`, `job { id, title }` and `notes[]` with `author_id`, `body`
+   and `created_at`. There is no `resume_text` and no author join, and no open issue asks for
+   either. The detail page therefore shows no resume panel and no note author: notes are body
+   plus relative time. This is the whole of flow 6; nothing else is needed.
+3. **Required — totals (no issue yet).** No list endpoint returns a total, so the UI cannot say
+   "2,500 candidates" or "Page 3 of 50". Until an endpoint does, pagination is previous/next with
+   "Showing 51–100".
 
-### 15.3 What changes from the study
+### 15.3 What changes from the mockup
 
-| Study | Ship | Why |
+| Mockup | Ship | Why |
 | --- | --- | --- |
 | Portrait photos | Initials avatars | Candidates have no photo field |
 | Application counts on Jobs | Removed | No counts in the jobs API |
@@ -872,8 +897,10 @@ These are not part of #58. Each needs its own issue and PR before the pages it b
 | Interviews, Applications, Settings and Help nav items; rail counts | Removed | No pages and no totals |
 | Join Google Meet | Removed | No calendar integration |
 | Row checkboxes, sort and filter icons, card drag handles | Removed | No bulk actions, sorting or drag and drop |
-| "View 48 more" | "Show 12 more" that expands the loaded cards | The behaviour must be real |
+| "View 48 more" | "Show N more", where N is the cards left in that column | The number must be true |
 | 2,500 candidates, 6,000 applications, 182 in a job | Live numbers only | Counts must be true |
+| Resume preview | Removed | The detail response has no resume text |
+| Note author name, avatar and role chip | Removed | Notes carry `author_id` with no join |
 
 ## 16. Implementation notes
 
@@ -885,6 +912,7 @@ services/core/app/
   globals.css             tokens, reset, base type, focus, scrollbars
   page.tsx                redirect to /jobs
   _components/            primitives and shell (#63)
+  _lib/                   cx and format helpers (#63)
   login/page.tsx          sign in (#64)
   jobs/page.tsx           jobs (#60)
   candidates/page.tsx     candidates (#65)
@@ -906,12 +934,14 @@ services/core/app/
 - The token lives in `localStorage` under `ats.token`; the signed-in email is stored beside it
   for the shell label.
 - One `apiFetch` helper adds the bearer token, parses `{ error: { code, message } }`, and on
-  `401` clears the token and redirects to `/login?next=…`.
+  `401` clears the token and redirects to `/login?next=…`. The sign-in request is exempt: it
+  renders the API message instead of redirecting.
 - Pages that need data are client components; `proxy.ts` protects `/api/*`, not pages.
 - The shell renders a quiet splash while it checks the token, so a protected page never flashes
   its content first.
-- Pagination uses `limit` and `offset` (default 50, maximum 200). The board loads one job's
-  applications once; the detail page loads one application.
+- Pagination uses `limit` and `offset` (default 50, maximum 200). The board requests 200 at a
+  time and keeps requesting until the job is exhausted; tables request 50 per page; the detail
+  page loads one application. Candidate search returns at most 50 matches and shows no pager.
 
 ### 16.3 Typography setup
 
@@ -940,7 +970,7 @@ candidate creation, CSV import/export, bulk actions, drag-and-drop stage changes
 scheduling or meeting links, candidate tag editing, email sending, saved views, sorting controls,
 a table view of the board, or a public careers site.
 
-If the study shows one of these, it is decoration. Remove it rather than shipping a control that
+If the mockup shows one of these, it is decoration. Remove it rather than shipping a control that
 does nothing.
 
 ## 18. Changing this document
@@ -952,8 +982,9 @@ history; do not rewrite old entries.
 
 | Version | Date | Change | Owner |
 | --- | --- | --- | --- |
-| 0.1 | 14 Nov 2026 | First draft, derived from the approved Combined study | Himanshu |
+| 0.1 | 14 Nov 2026 | First draft, derived from the reference mockup | Himanshu |
 | 1.0 | 18 Nov 2026 | Removed spec with no consumer (tag, warning and info pairs, 4px radius, button shadow and inset highlight); added the layer scale, the fifteen-icon set and the per-screen build order; trimmed the contrast table to pairs the UI actually uses | Himanshu |
+| 1.1 | 18 Nov 2026 | Aligned the doc with the merged detail API (#69) and the board paging plan (#70): dropped the resume and note-author spec, removed the 200-row cap, made Add note the detail primary, fixed the 22px and 5px grid contradictions, renamed the mockup, made the active nav background the `--rail-active` token rather than a derived value, and removed the last resume-only icon | Himanshu |
 
 ## Appendix A: tokens
 
