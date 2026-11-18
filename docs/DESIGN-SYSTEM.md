@@ -1,11 +1,5 @@
 # Design system
 
-Status: approved for implementation
-Owner: Himanshu Kumar (frontend lead)
-Issue: [#58](https://github.com/cps2026-sem5/team-03/issues/58)
-Applies to: every page in `services/core`
-Last updated: 14 Nov 2026
-
 This document is the visual and interaction contract for the frontend. It covers the six
 required flows: sign in, open jobs, candidate search, applications by stage, move stage, and
 application detail with notes. If a page disagrees with this document, the page is wrong.
