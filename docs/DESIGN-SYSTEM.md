@@ -852,7 +852,7 @@ what the API returns, what the UI may show, and what must change.
 | Screen | Available | Shown | Not available, not shown |
 | --- | --- | --- | --- |
 | Jobs | `id, title, description, status, headcount, created_at` | Job title (+ description if non-empty), status, headcount, created date, row link to the board | Application counts, hiring manager, location, salary |
-| Candidates | `id, name, email, resume_uri, created_at`; `GET /api/candidates/search?q=` searches name, email and resume text, at most 50 with no paging | Initials, name, email, resume indicator, added date; search results replace the paged list | Current stage, application count, tags, photos, candidate profile |
+| Candidates | `id, name, email, resume_uri, created_at`; `GET /api/candidates/search?q=` searches name, email and resume text, at most 50 with no paging | Initials, name, email, added date; search results replace the paged list | Current stage, application count, tags, photos, candidate profile |
 | Board | `applications` (paged); `?job_id=` and candidate name require #70 | Six columns, true counts, cards with name/email/updated age | Photos, tags, interview chips, drag and drop |
 | Detail | Application + candidate + job + notes (#69) | Facts, notes, composer | Resume text, note authors, stage history, interviews, tags |
 | Notes | `id, body, created_at, author_id` | Body, relative time | Author name, avatar, role chip |
@@ -864,8 +864,8 @@ candidate names are `Candidate 1`…`Candidate 4999` except `Priya Raman`, descr
 
 ### 15.2 API status
 
-These are not part of #58. Item 2 has landed; items 1 and 3 still need work before the pages they
-block.
+These are not part of #58. Item 1 is required and tracked as #70; item 2 has landed; item 3 needs
+no work.
 
 1. **Required — applications by job, with candidate identity (#70, blocks #61 and #66).**
    `GET /api/applications` filters by `stage` only, returns `candidate_id` rather than a name,
@@ -879,9 +879,9 @@ block.
    and `created_at`. There is no `resume_text` and no author join, and no open issue asks for
    either. The detail page therefore shows no resume panel and no note author: notes are body
    plus relative time. This is the whole of flow 6; nothing else is needed.
-3. **Required — totals (no issue yet).** No list endpoint returns a total, so the UI cannot say
-   "2,500 candidates" or "Page 3 of 50". Until an endpoint does, pagination is previous/next with
-   "Showing 51–100".
+3. **Not needed — totals.** No list endpoint returns a total, so the UI cannot say "2,500
+   candidates" or "Page 3 of 50". That is intended: pagination is previous/next with
+   "Showing 51–100". No issue to open.
 
 ### 15.3 What changes from the mockup
 
@@ -985,6 +985,7 @@ history; do not rewrite old entries.
 | 0.1 | 14 Nov 2026 | First draft, derived from the reference mockup | Himanshu |
 | 1.0 | 18 Nov 2026 | Removed spec with no consumer (tag, warning and info pairs, 4px radius, button shadow and inset highlight); added the layer scale, the fifteen-icon set and the per-screen build order; trimmed the contrast table to pairs the UI actually uses | Himanshu |
 | 1.1 | 18 Nov 2026 | Aligned the doc with the merged detail API (#69) and the board paging plan (#70): dropped the resume and note-author spec, removed the 200-row cap, made Add note the detail primary, fixed the 22px and 5px grid contradictions, renamed the mockup, made the active nav background the `--rail-active` token rather than a derived value, and removed the last resume-only icon | Himanshu |
+| 1.2 | 18 Nov 2026 | Review follow-up: dropped the resume indicator from the candidates table and marked totals as not needed, since previous/next paging is the intended design | Himanshu |
 
 ## Appendix A: tokens
 
