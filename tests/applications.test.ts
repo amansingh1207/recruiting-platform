@@ -161,3 +161,94 @@ describe("application detail", () => {
     expect(response.body.error.code).toBe("UNAUTHENTICATED");
   });
 });
+
+describe("applications by job", () => {
+  const companyOf = "(SELECT company_id FROM users WHERE email = 'admin@northwind.test')";
+  let token: string;
+  let jobId: string;
+
+  beforeAll(async () => {
+    token = await login(NORTHWIND_ADMIN);
+    jobId = queryDb(
+      `SELECT job_id FROM applications WHERE company_id = ${companyOf} GROUP BY job_id ORDER BY count(*) DESC LIMIT 1`,
+    );
+  });
+
+  it("filters applications by job_id", async () => {
+    const response = await request(CORE_URL)
+      .get(`/api/applications?job_id=${jobId}&limit=200`)
+      .set(authHeader(token));
+    expect(response.status).toBe(200);
+    const applications = response.body as { job_id: string }[];
+    expect(applications.length).toBeGreaterThan(0);
+    for (const application of applications) {
+      expect(application.job_id).toBe(jobId);
+    }
+  });
+
+  it("combines job_id with stage", async () => {
+    // A stage this job really has, so the check cannot pass on an empty list.
+    const [stage, count] = queryDb(
+      `SELECT stage || '|' || count(*) FROM applications WHERE company_id = ${companyOf} AND job_id = '${jobId}' GROUP BY stage ORDER BY count(*) LIMIT 1`,
+    ).split("|");
+    const response = await request(CORE_URL)
+      .get(`/api/applications?job_id=${jobId}&stage=${stage}&limit=200`)
+      .set(authHeader(token));
+    expect(response.status).toBe(200);
+    const applications = response.body as { job_id: string; stage: string }[];
+    expect(applications.length).toBe(Number(count));
+    for (const application of applications) {
+      expect(application.job_id).toBe(jobId);
+      expect(application.stage).toBe(stage);
+    }
+  });
+
+  it("returns an empty list for another company's job_id", async () => {
+    const otherJobId = queryDb(`SELECT id FROM jobs WHERE company_id <> ${companyOf} LIMIT 1`);
+    const response = await request(CORE_URL)
+      .get(`/api/applications?job_id=${otherJobId}`)
+      .set(authHeader(token));
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([]);
+  });
+
+  it("rejects an invalid job_id", async () => {
+    const response = await request(CORE_URL)
+      .get("/api/applications?job_id=not-a-uuid")
+      .set(authHeader(token));
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("VALIDATION");
+  });
+
+  it("includes the candidate name and email on each application", async () => {
+    const response = await request(CORE_URL).get("/api/applications?limit=20").set(authHeader(token));
+    expect(response.status).toBe(200);
+    const applications = response.body as { candidate_name: string; candidate_email: string }[];
+    expect(applications.length).toBeGreaterThan(0);
+    for (const application of applications) {
+      expect(typeof application.candidate_name).toBe("string");
+      expect(application.candidate_name.length).toBeGreaterThan(0);
+      expect(typeof application.candidate_email).toBe("string");
+      expect(application.candidate_email.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("pages through a job without repeating or skipping an application", async () => {
+    const total = Number(
+      queryDb(`SELECT count(*) FROM applications WHERE company_id = ${companyOf} AND job_id = '${jobId}'`),
+    );
+    const pageSize = 100;
+    const ids: string[] = [];
+    for (let offset = 0; offset < total + pageSize; offset += pageSize) {
+      const response = await request(CORE_URL)
+        .get(`/api/applications?job_id=${jobId}&limit=${pageSize}&offset=${offset}`)
+        .set(authHeader(token));
+      expect(response.status).toBe(200);
+      ids.push(...(response.body as { id: string }[]).map((application) => application.id));
+    }
+    // Seeded rows share created_at in batches, so this needs a stable order.
+    expect(total).toBeGreaterThan(pageSize);
+    expect(ids.length).toBe(total);
+    expect(new Set(ids).size).toBe(total);
+  });
+});

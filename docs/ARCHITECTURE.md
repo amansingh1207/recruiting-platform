@@ -53,7 +53,7 @@ Every error body is `{ "error": { "code", "message" } }`. `code` is one of `UNAU
 | POST | `/api/candidates` | `{name, email, resume_text?}` | `201`, the candidate |
 | GET | `/api/candidates/:id` | | one candidate |
 | GET | `/api/candidates/search?q=` | | up to 50 candidates whose name, email or resume matches `q` |
-| GET | `/api/applications` | paginated, `?stage=` | the company's applications |
+| GET | `/api/applications` | paginated, `?stage=`, `?job_id=` (UUID, else `400 VALIDATION`) | the company's applications, each with `candidate_name` and `candidate_email` |
 | GET | `/api/applications?include=interviews` | as above | each application also carries its interviews |
 | PATCH | `/api/applications/:id` | `{stage}` | the application at its new stage |
 | POST | `/api/applications/:id/notes` | `{body}` | `201`, the note |
