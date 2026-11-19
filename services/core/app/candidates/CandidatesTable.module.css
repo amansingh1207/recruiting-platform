@@ -1,0 +1,49 @@
+/* Loading and empty rows are not data rows: no hover tint. */
+.static:hover {
+  background: transparent;
+}
+
+.skeletonCell {
+  padding: 14px;
+}
+
+/* Name and email truncate with the full value in `title`; on phones both
+   columns keep a readable width and the table scrolls inside its card (§10.5). */
+.nameCell {
+  width: 40%;
+  max-width: 0;
+  min-width: 180px;
+}
+
+.emailCell {
+  width: 40%;
+  max-width: 0;
+  min-width: 180px;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.truncate {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.date {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
