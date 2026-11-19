@@ -21,14 +21,16 @@ export interface NewCandidate {
   resume_text: string | null;
 }
 
-// A company's candidates, oldest first, one page at a time.
+// A company's candidates, oldest first, one page at a time. Many rows share a
+// created_at (the seed inserts them in batches), so id breaks ties and paging
+// never repeats or skips a candidate.
 export async function listCandidates(
   companyId: string | null,
   limit: number,
   offset: number,
 ): Promise<CandidateSummary[]> {
   const result = await pool.query<CandidateSummary>(
-    "SELECT id, name, email, resume_uri, created_at FROM candidates WHERE company_id = $1 ORDER BY created_at LIMIT $2 OFFSET $3",
+    "SELECT id, name, email, resume_uri, created_at FROM candidates WHERE company_id = $1 ORDER BY created_at, id LIMIT $2 OFFSET $3",
     [companyId, limit, offset],
   );
   return result.rows;
