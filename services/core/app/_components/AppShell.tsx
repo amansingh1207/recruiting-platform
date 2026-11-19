@@ -58,11 +58,11 @@ export function AppShell({
   function handleSignOut() {
     clearSession();
     setSession(null);
-    if (onSignOut) {
-      onSignOut();
-      return;
+    try {
+      onSignOut?.();
+    } finally {
+      window.location.replace("/login");
     }
-    window.location.replace("/login");
   }
 
   useEffect(() => {

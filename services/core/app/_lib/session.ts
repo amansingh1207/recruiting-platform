@@ -65,13 +65,24 @@ export function currentPath(): string {
 }
 
 /**
- * Only same-origin paths are accepted as a return target. Anything else,
- * including /login itself, falls back to the app root.
+ * Only same-origin paths are accepted as a return target. Resolving with the
+ * URL parser first matters: it strips tabs and newlines and treats backslashes
+ * as slashes, so values such as "/\t/evil.example" and "/\evil.example"
+ * become "//evil.example" and are rejected by the origin check.
  */
 export function safeNextPath(value: string | null | undefined): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/";
-  if (value === "/login" || value.startsWith("/login?") || value.startsWith("/login/")) return "/";
-  return value;
+  if (!value || typeof window === "undefined") return "/";
+
+  let url: URL;
+  try {
+    url = new URL(value, window.location.origin);
+  } catch {
+    return "/";
+  }
+
+  if (url.origin !== window.location.origin) return "/";
+  if (url.pathname === "/login" || url.pathname.startsWith("/login/")) return "/";
+  return `${url.pathname}${url.search}${url.hash}`;
 }
 
 /** Sign-in URL that remembers where to go afterwards. */

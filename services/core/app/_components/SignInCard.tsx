@@ -106,6 +106,7 @@ export function SignInCard() {
     <div className={styles.card}>
       <form
         className={styles.form}
+        method="post"
         noValidate
         onSubmit={handleSubmit}
         aria-busy={submitting || undefined}
