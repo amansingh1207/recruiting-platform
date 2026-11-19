@@ -19,8 +19,9 @@
   box-shadow: var(--shadow-card-hover);
 }
 
-/* Focus style from §13: a 3px ring plus a primary border. */
-.card:focus-within {
+/* Focus style from §13: a 3px ring plus a primary border. It follows the
+   card's link; the Move button draws its own. */
+.card:has(.name:focus-visible) {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px var(--ring);
 }
@@ -73,16 +74,20 @@
   text-overflow: ellipsis;
 }
 
+/* On a narrow card the Move button wraps below the time instead of pushing
+   out of the card. */
 .footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px 8px;
 }
 
 .meta {
   font-size: 11.5px;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 /* On the narrowest desktop columns the avatar gives its width to the name. */

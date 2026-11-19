@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Icon } from "../../../_components/icons";
 import { ApplicationCard } from "./ApplicationCard";
-import { STAGE_LABELS, type BoardApplication, type Stage } from "./stages";
+import { STAGE_LABELS, type BoardApplication, type MoveHandlers, type Stage } from "./stages";
 import styles from "./BoardColumn.module.css";
 
 const VISIBLE = 6;
@@ -15,9 +15,11 @@ const VISIBLE = 6;
 export function BoardColumn({
   stage,
   applications,
+  move,
 }: {
   stage: Stage;
   applications: BoardApplication[];
+  move: MoveHandlers;
 }) {
   const [expanded, setExpanded] = useState(false);
   const label = STAGE_LABELS[stage];
@@ -49,7 +51,7 @@ export function BoardColumn({
         <ul className={styles.list}>
           {shown.map((application) => (
             <li key={application.id}>
-              <ApplicationCard application={application} />
+              <ApplicationCard application={application} move={move} />
             </li>
           ))}
         </ul>
