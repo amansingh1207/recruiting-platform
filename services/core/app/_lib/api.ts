@@ -101,3 +101,14 @@ export async function apiJson<T>(path: string, init: RequestInit = {}): Promise<
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
+
+/**
+ * Copy for an error state. Network failures and 4xx answers keep their message;
+ * server errors use the design system's INTERNAL copy instead of raw API text.
+ */
+export function errorMessage(error: unknown): string {
+  if (error instanceof ApiError && (error.code === "NETWORK" || error.status < 500)) {
+    return error.message;
+  }
+  return DEFAULT_MESSAGES.INTERNAL;
+}

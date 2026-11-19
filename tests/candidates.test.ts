@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import request from "supertest";
-import { CORE_URL, NORTHWIND_ADMIN, login, authHeader } from "./helpers.js";
+import { ACME_ADMIN, CORE_URL, NORTHWIND_ADMIN, login, authHeader } from "./helpers.js";
 
 describe("candidates", () => {
   let token: string;
@@ -51,5 +51,62 @@ describe("candidates", () => {
     const fetched = await request(CORE_URL).get(`/api/candidates/${created.body.id}`).set(authHeader(token));
     expect(fetched.status).toBe(200);
     expect(fetched.body.email).toBe("fetch.me@example.test");
+  });
+});
+
+describe("candidate search", () => {
+  let token: string;
+  let acmeToken: string;
+
+  beforeAll(async () => {
+    token = await login(NORTHWIND_ADMIN);
+    acmeToken = await login(ACME_ADMIN);
+  });
+
+  function search(q: string, as = token) {
+    return request(CORE_URL).get(`/api/candidates/search?q=${encodeURIComponent(q)}`).set(authHeader(as));
+  }
+
+  it("answers a search containing an apostrophe", async () => {
+    const response = await search("o'brien");
+    expect(response.status).toBe(200);
+    expect(Array.isArray(response.body)).toBe(true);
+  });
+
+  it("answers a search containing LIKE wildcards", async () => {
+    for (const q of ["100%", "first_name"]) {
+      const response = await search(q);
+      expect(response.status).toBe(200);
+      expect(Array.isArray(response.body)).toBe(true);
+    }
+  });
+
+  it("does not let the search text change the query", async () => {
+    // Before the fix this closed the string literal and matched every candidate,
+    // whatever their company, or failed with a syntax error.
+    const response = await search("' OR '1'='1");
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([]);
+  });
+
+  it("still matches name, email and resume text", async () => {
+    const byName = await search("Priya");
+    expect(byName.status).toBe(200);
+    expect(byName.body.map((c: { email: string }) => c.email)).toContain("priya.raman@example.test");
+
+    const byResume = await search("talent acquisition");
+    expect(byResume.status).toBe(200);
+    expect(byResume.body.map((c: { email: string }) => c.email)).toContain("priya.raman@example.test");
+  });
+
+  it("never returns another company's candidates", async () => {
+    // candidate1 belongs to Acme in the seed.
+    const asAcme = await search("candidate1@example.test", acmeToken);
+    expect(asAcme.status).toBe(200);
+    expect(asAcme.body.map((c: { email: string }) => c.email)).toContain("candidate1@example.test");
+
+    const asNorthwind = await search("candidate1@example.test");
+    expect(asNorthwind.status).toBe(200);
+    expect(asNorthwind.body).toEqual([]);
   });
 });
