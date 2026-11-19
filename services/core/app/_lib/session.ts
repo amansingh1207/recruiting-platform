@@ -17,10 +17,14 @@ function decodeBase64Url(value: string): string {
   return new TextDecoder().decode(bytes);
 }
 
+export function readToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return window.localStorage.getItem(TOKEN_KEY);
+}
+
 /**
  * Reads the token and the signed-in email from localStorage. This is display
- * data only: proxy.ts verifies the token on every /api/* request. The guard
- * that redirects signed-out visitors belongs to FE-3.
+ * data only: proxy.ts verifies the token on every /api/* request.
  */
 export function readSession(): Session | null {
   if (typeof window === "undefined") return null;
@@ -39,6 +43,41 @@ export function readSession(): Session | null {
   }
 
   return { email, role };
+}
+
+/** Stores the token returned by POST /auth/login and the email used to sign in. */
+export function storeSession(token: string, email: string): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(TOKEN_KEY, token);
+  window.localStorage.setItem(EMAIL_KEY, email);
+}
+
+export function clearSession(): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(TOKEN_KEY);
+  window.localStorage.removeItem(EMAIL_KEY);
+}
+
+/** The current path and query, used as the return path after signing in again. */
+export function currentPath(): string {
+  if (typeof window === "undefined") return "/";
+  return `${window.location.pathname}${window.location.search}`;
+}
+
+/**
+ * Only same-origin paths are accepted as a return target. Anything else,
+ * including /login itself, falls back to the app root.
+ */
+export function safeNextPath(value: string | null | undefined): string {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/";
+  if (value === "/login" || value.startsWith("/login?") || value.startsWith("/login/")) return "/";
+  return value;
+}
+
+/** Sign-in URL that remembers where to go afterwards. */
+export function loginPath(next: string | null | undefined): string {
+  if (!next || next === "/") return "/login";
+  return `/login?next=${encodeURIComponent(next)}`;
 }
 
 export function roleLabel(role: string | null): string {
