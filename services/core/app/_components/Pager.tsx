@@ -16,7 +16,8 @@ export function Pager({
   onChange: (offset: number) => void;
   label?: string;
 }) {
-  if (count === 0) return null;
+  const empty = count === 0;
+  if (empty && offset === 0) return null;
 
   const start = offset + 1;
   const end = offset + count;
@@ -26,7 +27,7 @@ export function Pager({
   return (
     <nav className={styles.pager} aria-label={label}>
       <span className={styles.range}>
-        Showing {start}–{end}
+        {empty ? "No results on this page" : `Showing ${start}–${end}`}
       </span>
       <div className={styles.controls}>
         <button

@@ -30,16 +30,6 @@ export function relativeTime(value: string | Date): string {
   return formatDate(date);
 }
 
-/** Label for a user we only know by email, e.g. recruiter1@northwind.test -> "Recruiter 1". */
-export function personLabel(email: string | null | undefined): string {
-  if (!email) return "Teammate";
-  const local = email.split("@")[0] ?? "";
-  const match = /^([a-z]+)(\d*)$/i.exec(local);
-  if (!match) return local;
-  const word = match[1].charAt(0).toUpperCase() + match[1].slice(1);
-  return match[2] ? `${word} ${match[2]}` : word;
-}
-
 /** Workspace label from the signed-in email domain: admin@northwind.test -> "Northwind". */
 export function workspaceLabel(email: string | null | undefined): string {
   if (!email) return "Workspace";
