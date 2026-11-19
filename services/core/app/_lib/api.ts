@@ -92,6 +92,11 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
 /** apiFetch plus JSON parsing and `{ error: { code, message } }` mapping. */
 export async function apiJson<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await apiFetch(path, init);
+  if (response.status === 401 && !isLoginRequest(path) && typeof window !== "undefined") {
+    // apiFetch has already started the redirect to /login. Never settling keeps
+    // the current page from flashing its error state while the browser leaves.
+    return new Promise<T>(() => {});
+  }
   if (!response.ok) throw await errorFrom(response);
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
