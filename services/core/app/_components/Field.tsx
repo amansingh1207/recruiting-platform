@@ -164,7 +164,11 @@ export function SearchInput({
             type="button"
             className={styles.clear}
             aria-label="Clear search"
-            onClick={() => onChange("")}
+            onClick={() => {
+              onChange("");
+              // The button disappears once the box is empty; keep focus in the box.
+              document.getElementById(fieldId)?.focus();
+            }}
           >
             <Icon name="x" size={14} />
           </button>

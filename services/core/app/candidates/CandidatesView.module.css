@@ -1,0 +1,16 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  max-width: 1120px;
+}
+
+/* Design system §7.3: the toolbar sits 16px above the content it filters. */
+.toolbar {
+  margin-bottom: 16px;
+}
+
+/* Design system §11.3: the search field is 380px wide on the candidates page. */
+.search {
+  width: 100%;
+  max-width: 380px;
+}
