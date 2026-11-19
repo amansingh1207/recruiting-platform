@@ -1,0 +1,25 @@
+/* Desktop: all six columns always fit the content width, so no stage is cut
+   off on a laptop; names and emails truncate when columns get narrow. */
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--board-gap);
+  align-items: start;
+}
+
+/* Tablet: columns keep their 220px minimum and the board scrolls sideways
+   inside itself, the only screen that does. */
+@media (min-width: 768px) and (max-width: 1119px) {
+  .board {
+    grid-template-columns: repeat(6, minmax(220px, 1fr));
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+}
+
+/* Phone: the stages stack, one full-width column under another. */
+@media (max-width: 767px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
