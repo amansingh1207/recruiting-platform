@@ -2,6 +2,8 @@ import { clearSession, currentPath, loginPath, readToken } from "./session";
 
 const LOGIN_PATH = "/auth/login";
 
+const NETWORK_MESSAGE = "Couldn't reach the server. Check your connection and try again.";
+
 const DEFAULT_MESSAGES: Record<string, string> = {
   UNAUTHENTICATED: "Your session expired. Sign in again.",
   FORBIDDEN: "You don't have access to this.",
@@ -59,6 +61,8 @@ async function errorFrom(response: Response): Promise<ApiError> {
  * Same-origin fetch for the app API: adds the bearer token and, on a 401,
  * clears the session and sends the browser to /login with a return path.
  * POST /auth/login is exempt so a wrong password stays on the form.
+ * A dropped connection becomes ApiError(0, "NETWORK") so pages can show
+ * friendly copy instead of crashing on a raw TypeError.
  */
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
@@ -68,7 +72,14 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
     headers.set("Content-Type", "application/json");
   }
 
-  const response = await fetch(path, { ...init, headers });
+  let response: Response;
+  try {
+    response = await fetch(path, { ...init, headers });
+  } catch (error) {
+    // A caller-initiated abort is not a connectivity problem.
+    if (error instanceof Error && error.name === "AbortError") throw error;
+    throw new ApiError(0, "NETWORK", NETWORK_MESSAGE);
+  }
 
   if (response.status === 401 && !isLoginRequest(path) && typeof window !== "undefined") {
     clearSession();

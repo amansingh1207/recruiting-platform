@@ -88,6 +88,11 @@ export function SignInCard() {
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         setAlert({ title: "Email or password is incorrect." });
+      } else if (error instanceof ApiError && error.code === "NETWORK") {
+        setAlert({
+          title: "Couldn't reach the server",
+          detail: "Check your connection and try again.",
+        });
       } else if (error instanceof ApiError && error.status >= 500) {
         setAlert({ title: "Something went wrong on our side", detail: "Try again." });
       } else if (error instanceof ApiError) {
