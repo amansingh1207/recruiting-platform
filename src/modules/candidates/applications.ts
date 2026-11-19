@@ -39,7 +39,8 @@ export interface ApplicationListOptions {
 
 // A company's applications, oldest first, one page at a time, each with its
 // candidate's name and email. With includeInterviews, each application carries
-// its interviews.
+// its interviews. Many rows share a created_at (the seed inserts them in
+// batches), so id breaks ties and paging never repeats or skips a row.
 export async function listApplications(
   companyId: string | null,
   options: ApplicationListOptions,
@@ -63,7 +64,7 @@ export async function listApplications(
             a.job_id, a.stage, a.created_at, a.updated_at
      FROM applications a
      JOIN candidates c ON c.id = a.candidate_id AND c.company_id = a.company_id
-     WHERE ${where} ORDER BY a.created_at LIMIT $${limitIndex} OFFSET $${offsetIndex}`,
+     WHERE ${where} ORDER BY a.created_at, a.id LIMIT $${limitIndex} OFFSET $${offsetIndex}`,
     params,
   );
   const applications = result.rows;

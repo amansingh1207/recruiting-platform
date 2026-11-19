@@ -232,4 +232,23 @@ describe("applications by job", () => {
       expect(application.candidate_email.length).toBeGreaterThan(0);
     }
   });
+
+  it("pages through a job without repeating or skipping an application", async () => {
+    const total = Number(
+      queryDb(`SELECT count(*) FROM applications WHERE company_id = ${companyOf} AND job_id = '${jobId}'`),
+    );
+    const pageSize = 100;
+    const ids: string[] = [];
+    for (let offset = 0; offset < total + pageSize; offset += pageSize) {
+      const response = await request(CORE_URL)
+        .get(`/api/applications?job_id=${jobId}&limit=${pageSize}&offset=${offset}`)
+        .set(authHeader(token));
+      expect(response.status).toBe(200);
+      ids.push(...(response.body as { id: string }[]).map((application) => application.id));
+    }
+    // Seeded rows share created_at in batches, so this needs a stable order.
+    expect(total).toBeGreaterThan(pageSize);
+    expect(ids.length).toBe(total);
+    expect(new Set(ids).size).toBe(total);
+  });
 });
