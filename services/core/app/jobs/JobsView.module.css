@@ -1,0 +1,10 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  max-width: 1120px;
+}
+
+/* Design system §7.3: the toolbar sits 16px above the content it filters. */
+.toolbar {
+  margin-bottom: 16px;
+}

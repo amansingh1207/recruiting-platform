@@ -1,0 +1,32 @@
+/* Whole-row navigation: the title link is the keyboard path. */
+.clickable {
+  cursor: pointer;
+}
+
+/* Loading and empty rows are not data rows: no hover tint. */
+.static:hover {
+  background: transparent;
+}
+
+.skeletonCell {
+  padding: 14px;
+}
+
+/* Long titles truncate with the full text in `title`; on phones the column
+   keeps a readable width and the table scrolls inside its card (§10.5). */
+.jobCell {
+  width: 55%;
+  max-width: 0;
+  min-width: 160px;
+}
+
+.number {
+  color: var(--text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.date {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

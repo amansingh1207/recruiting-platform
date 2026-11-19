@@ -11,16 +11,20 @@ export function Table({
   label,
   children,
   className,
+  footer,
 }: {
   label: string;
   children: ReactNode;
   className?: string;
+  /** Rendered inside the card, under the table, e.g. a TableFooter with a Pager. */
+  footer?: ReactNode;
 }) {
   return (
     <div className={styles.wrapper}>
       <table className={cx(styles.table, className)} aria-label={label}>
         {children}
       </table>
+      {footer}
     </div>
   );
 }
