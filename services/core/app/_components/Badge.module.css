@@ -1,0 +1,60 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.applied {
+  color: var(--stage-applied);
+  background: var(--stage-applied-bg);
+}
+
+.screening {
+  color: var(--stage-screening);
+  background: var(--stage-screening-bg);
+}
+
+.interview {
+  color: var(--stage-interview);
+  background: var(--stage-interview-bg);
+}
+
+.offer {
+  color: var(--stage-offer);
+  background: var(--stage-offer-bg);
+}
+
+.hired {
+  color: var(--stage-hired);
+  background: var(--stage-hired-bg);
+}
+
+.rejected {
+  color: var(--stage-rejected);
+  background: var(--stage-rejected-bg);
+}
+
+.open {
+  color: var(--success);
+  background: var(--success-bg);
+}
+
+.closed {
+  color: var(--text-secondary);
+  background: var(--surface-2);
+}

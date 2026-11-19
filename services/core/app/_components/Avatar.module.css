@@ -1,0 +1,13 @@
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary-soft-text);
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  box-shadow: 0 0 0 1px var(--avatar-ring);
+  user-select: none;
+}
