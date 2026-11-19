@@ -14,6 +14,13 @@ export interface Application {
   interviews?: unknown[];
 }
 
+// One row of GET /api/applications: the application plus its candidate's name
+// and email.
+export interface ApplicationListItem extends Application {
+  candidate_name: string;
+  candidate_email: string;
+}
+
 // One application with its candidate, its job and its notes, as
 // GET /api/applications/:id returns it.
 export interface ApplicationDetail extends Application {
@@ -24,30 +31,39 @@ export interface ApplicationDetail extends Application {
 
 export interface ApplicationListOptions {
   stage: string | null;
+  jobId: string | null;
   limit: number;
   offset: number;
   includeInterviews: boolean;
 }
 
-// A company's applications, oldest first, one page at a time. With
-// includeInterviews, each application carries its interviews.
+// A company's applications, oldest first, one page at a time, each with its
+// candidate's name and email. With includeInterviews, each application carries
+// its interviews.
 export async function listApplications(
   companyId: string | null,
   options: ApplicationListOptions,
-): Promise<Application[]> {
+): Promise<ApplicationListItem[]> {
   const params: unknown[] = [companyId];
-  let where = "company_id = $1";
+  let where = "a.company_id = $1";
   if (options.stage) {
     params.push(options.stage);
-    where += ` AND stage = $${params.length}`;
+    where += ` AND a.stage = $${params.length}`;
+  }
+  if (options.jobId) {
+    params.push(options.jobId);
+    where += ` AND a.job_id = $${params.length}`;
   }
   params.push(options.limit, options.offset);
   const limitIndex = params.length - 1;
   const offsetIndex = params.length;
 
-  const result = await pool.query<Application>(
-    `SELECT id, candidate_id, job_id, stage, created_at, updated_at FROM applications
-     WHERE ${where} ORDER BY created_at LIMIT $${limitIndex} OFFSET $${offsetIndex}`,
+  const result = await pool.query<ApplicationListItem>(
+    `SELECT a.id, a.candidate_id, c.name AS candidate_name, c.email AS candidate_email,
+            a.job_id, a.stage, a.created_at, a.updated_at
+     FROM applications a
+     JOIN candidates c ON c.id = a.candidate_id AND c.company_id = a.company_id
+     WHERE ${where} ORDER BY a.created_at LIMIT $${limitIndex} OFFSET $${offsetIndex}`,
     params,
   );
   const applications = result.rows;

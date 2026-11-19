@@ -4,6 +4,6 @@ export { createCandidate, getCandidate, listCandidates, searchCandidates, valida
 export type { Candidate, CandidateSummary, NewCandidate } from "./candidates";
 export { addTag, candidateExistsForCompany, isCandidateId, listTags, removeTag } from "./tags";
 export { applyToJob, getApplicationDetail, listApplications, updateApplicationStage } from "./applications";
-export type { Application, ApplicationDetail, ApplicationListOptions } from "./applications";
+export type { Application, ApplicationDetail, ApplicationListItem, ApplicationListOptions } from "./applications";
 export { createNote } from "./notes";
 export type { Note } from "./notes";
