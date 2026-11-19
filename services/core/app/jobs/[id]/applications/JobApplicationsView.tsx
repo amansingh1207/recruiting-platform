@@ -10,6 +10,7 @@ import { ToastStack, useToasts } from "../../../_components/Toast";
 import { apiJson, errorMessage } from "../../../_lib/api";
 import { readToken } from "../../../_lib/session";
 import { Board, BoardSkeleton } from "./Board";
+import { boardOrder, confirmMove, failMove, initialBoard, startMove, type BoardState } from "./boardOrder";
 import { STAGE_LABELS, type BoardApplication, type MoveHandlers, type Stage } from "./stages";
 import styles from "./page.module.css";
 
@@ -23,7 +24,7 @@ type View =
   | { kind: "loading" }
   | { kind: "error"; message: string }
   | { kind: "not-found" }
-  | { kind: "ready"; job: Job; applications: BoardApplication[] };
+  | { kind: "ready"; job: Job; board: BoardState };
 
 // The API's largest page. A seeded job has about 200 applications, so the
 // board keeps asking until a page comes back short.
@@ -49,7 +50,7 @@ async function loadBoard(jobId: string): Promise<View> {
   const job = jobs.find((candidate) => candidate.id === jobId);
   if (!job) return { kind: "not-found" };
   const applications = await loadJobApplications(jobId);
-  return { kind: "ready", job, applications };
+  return { kind: "ready", job, board: initialBoard(applications) };
 }
 
 /** The fields of PATCH /api/applications/{id}'s answer the board uses. */
@@ -59,26 +60,6 @@ interface MovedApplication {
   updated_at: string;
 }
 
-/**
- * Puts the application first in the list with its new stage, so it shows at
- * the top of its new column even when that column is collapsed.
- */
-function moveToFront(
-  applications: BoardApplication[],
-  id: string,
-  change: Partial<BoardApplication>,
-): BoardApplication[] {
-  const moved = applications.find((application) => application.id === id);
-  if (!moved) return applications;
-  return [{ ...moved, ...change }, ...applications.filter((application) => application.id !== id)];
-}
-
-/** Puts the application back at its old position with its old stage. */
-function restore(applications: BoardApplication[], original: BoardApplication, index: number): BoardApplication[] {
-  const rest = applications.filter((application) => application.id !== original.id);
-  return [...rest.slice(0, index), original, ...rest.slice(index)];
-}
-
 export function JobApplicationsView() {
   const { id } = useParams<{ id: string }>();
   const [view, setView] = useState<View>({ kind: "loading" });
@@ -86,38 +67,33 @@ export function JobApplicationsView() {
   const [focusId, setFocusId] = useState<string | null>(null);
   const { toasts, show, dismiss } = useToasts();
 
-  const updateApplications = useCallback(
-    (change: (applications: BoardApplication[]) => BoardApplication[]) => {
-      setView((current) => (current.kind === "ready" ? { ...current, applications: change(current.applications) } : current));
-    },
-    [],
-  );
+  const updateBoard = useCallback((change: (board: BoardState) => BoardState) => {
+    setView((current) => (current.kind === "ready" ? { ...current, board: change(current.board) } : current));
+  }, []);
 
-  // The card moves at once; the PATCH confirms it. A failure puts the card back
-  // where it was and shows the error. The API only finds the caller's own
-  // company's applications, so another company's card can never move.
+  // The card moves at once to the top of its new column; the PATCH confirms
+  // it. A failure puts the card back in its own place (boardOrder.ts), even if
+  // other cards moved meanwhile, and shows the error. The API only finds the
+  // caller's own company's applications, so another company's card can never
+  // move.
   const moveApplication = useCallback(
     async (application: BoardApplication, stage: Stage) => {
       if (view.kind !== "ready" || stage === application.stage) return;
-      const index = view.applications.findIndex((item) => item.id === application.id);
+      const movedBefore = view.board.moved;
 
       setMovingIds((current) => new Set(current).add(application.id));
       setFocusId(application.id);
-      updateApplications((applications) => moveToFront(applications, application.id, { stage }));
+      updateBoard((board) => startMove(board, application.id, stage));
 
       try {
         const moved = await apiJson<MovedApplication>(`/api/applications/${application.id}`, {
           method: "PATCH",
           body: JSON.stringify({ stage }),
         });
-        updateApplications((applications) =>
-          applications.map((item) =>
-            item.id === moved.id ? { ...item, stage: moved.stage, updated_at: moved.updated_at } : item,
-          ),
-        );
+        updateBoard((board) => confirmMove(board, moved.id, { stage: moved.stage, updated_at: moved.updated_at }));
         show("success", `Moved ${application.candidate_name} to ${STAGE_LABELS[moved.stage]}`);
       } catch (error) {
-        updateApplications((applications) => restore(applications, application, index));
+        updateBoard((board) => failMove(board, application, movedBefore));
         show("danger", `Couldn't move ${application.candidate_name}. ${errorMessage(error)}`);
       } finally {
         setMovingIds((current) => {
@@ -127,7 +103,7 @@ export function JobApplicationsView() {
         });
       }
     },
-    [view, updateApplications, show],
+    [view, updateBoard, show],
   );
 
   const move = useMemo<MoveHandlers>(
@@ -157,6 +133,7 @@ export function JobApplicationsView() {
   }, [load]);
 
   const title = view.kind === "ready" ? view.job.title : "Applications";
+  const applications = useMemo(() => (view.kind === "ready" ? boardOrder(view.board) : []), [view]);
 
   return (
     <AppShell breadcrumb={[{ label: "Jobs", href: "/jobs" }, { label: title }]}>
@@ -164,7 +141,7 @@ export function JobApplicationsView() {
         {view.kind === "ready" ? (
           <PageHeader
             title={view.job.title}
-            meta={`${view.applications.length} ${view.applications.length === 1 ? "application" : "applications"} by stage`}
+            meta={`${applications.length} ${applications.length === 1 ? "application" : "applications"} by stage`}
           />
         ) : (
           <PageHeader title={title} />
@@ -193,7 +170,7 @@ export function JobApplicationsView() {
           />
         ) : null}
 
-        {view.kind === "ready" && view.applications.length === 0 ? (
+        {view.kind === "ready" && applications.length === 0 ? (
           <EmptyState
             icon="inbox"
             title="No applications yet"
@@ -201,8 +178,8 @@ export function JobApplicationsView() {
           />
         ) : null}
 
-        {view.kind === "ready" && view.applications.length > 0 ? (
-          <Board applications={view.applications} move={move} />
+        {view.kind === "ready" && applications.length > 0 ? (
+          <Board applications={applications} move={move} />
         ) : null}
       </div>
       <ToastStack toasts={toasts} onDismiss={dismiss} />
