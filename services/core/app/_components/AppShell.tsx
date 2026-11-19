@@ -2,7 +2,14 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { readSession, type Session } from "../_lib/session";
+import {
+  clearSession,
+  currentPath,
+  loginPath,
+  readSession,
+  TOKEN_KEY,
+  type Session,
+} from "../_lib/session";
 import { Loading } from "./Feedback";
 import { Rail } from "./Rail";
 import { TopBar, type Crumb } from "./TopBar";
@@ -25,8 +32,38 @@ export function AppShell({
   const wasOpen = useRef(false);
 
   useEffect(() => {
-    setSession(readSession());
-  }, []);
+    const check = () => {
+      const current = readSession();
+      setSession(current);
+      // A real navigation, not router.replace: a page restored from the
+      // back/forward cache can have a frozen router, and the guard must win.
+      if (!current) window.location.replace(loginPath(currentPath()));
+    };
+
+    check();
+
+    const onPageShow = () => check();
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === TOKEN_KEY) check();
+    };
+
+    window.addEventListener("pageshow", onPageShow);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("pageshow", onPageShow);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [pathname]);
+
+  function handleSignOut() {
+    clearSession();
+    setSession(null);
+    try {
+      onSignOut?.();
+    } finally {
+      window.location.replace("/login");
+    }
+  }
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -51,7 +88,7 @@ export function AppShell({
     }
   }, [drawerOpen]);
 
-  if (session === undefined) {
+  if (!session) {
     return (
       <div className={styles.splash}>
         <Loading label="Loading workspace" />
@@ -70,7 +107,7 @@ export function AppShell({
           pathname={pathname}
           open={drawerOpen}
           onNavigate={() => setDrawerOpen(false)}
-          onSignOut={onSignOut}
+          onSignOut={handleSignOut}
           onClose={() => setDrawerOpen(false)}
         />
         {drawerOpen ? (
