@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "../_components/AppShell";
 import { ErrorState } from "../_components/Feedback";
 import { SearchInput } from "../_components/Field";
 import { PageHeader } from "../_components/PageHeader";
 import { apiJson, errorMessage } from "../_lib/api";
+import { readToken } from "../_lib/session";
 import { CandidatesTable, type Candidate } from "./CandidatesTable";
 import styles from "./CandidatesView.module.css";
 
@@ -50,33 +51,55 @@ export function CandidatesView() {
     [pathname],
   );
 
-  // Back and Forward change the URL without typing: show that search in the box.
+  // Searches this page has sent to the URL that the URL has not reached yet.
+  // When the URL lands on one of them, the box keeps whatever was typed in the
+  // meantime, even if a newer search is already on its way. Only a URL change
+  // the page did not make (Back, Forward, a link) replaces the box's text.
+  const pendingQueries = useRef<string[]>([]);
+
   useEffect(() => {
+    const index = pendingQueries.current.indexOf(query);
+    if (index !== -1) {
+      pendingQueries.current = pendingQueries.current.slice(index + 1);
+      return;
+    }
+    pendingQueries.current = [];
     setText((current) => (current.trim() === query ? current : query));
   }, [query]);
 
-  // Typing updates the URL after a pause. replace, not push, so each keystroke
-  // does not become a history entry.
+  // replace, not push, so each search does not become a history entry.
+  const replaceQuery = useCallback(
+    (next: string) => {
+      pendingQueries.current.push(next);
+      router.replace(hrefFor(next, offset), { scroll: false });
+    },
+    [hrefFor, offset, router],
+  );
+
+  const latestQuery = () => pendingQueries.current.at(-1) ?? query;
+
+  // Typing updates the URL after a pause.
   useEffect(() => {
     const next = text.trim();
-    if (next === query) return;
-    const timer = window.setTimeout(() => {
-      router.replace(hrefFor(next, offset), { scroll: false });
-    }, SEARCH_DEBOUNCE_MS);
+    if (next === (pendingQueries.current.at(-1) ?? query)) return;
+    const timer = window.setTimeout(() => replaceQuery(next), SEARCH_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
-  }, [text, query, offset, hrefFor, router]);
+  }, [text, query, replaceQuery]);
 
   function onSearchKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key !== "Enter") return;
     event.preventDefault();
     const next = text.trim();
-    if (next !== query) router.replace(hrefFor(next, offset), { scroll: false });
+    if (next !== latestQuery()) replaceQuery(next);
   }
 
   // A search ignores the page offset, so paging behind a search does not refetch.
   const listOffset = query ? 0 : offset;
 
   useEffect(() => {
+    // Signed out: AppShell is already redirecting to /login, so skip the call.
+    if (!readToken()) return;
+
     const controller = new AbortController();
     const started = Date.now();
     setState({ kind: "loading" });
