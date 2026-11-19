@@ -53,14 +53,15 @@ export async function createCandidate(companyId: string | null, candidate: NewCa
   return result.rows[0];
 }
 
-// Moved unchanged from the search route: q is still put into the SQL text.
+// Up to 50 of the company's candidates whose name, email or resume text
+// contains q. q is a bound parameter, so it can never change the SQL itself.
 export async function searchCandidates(companyId: string | null, q: string): Promise<CandidateSummary[]> {
   const result = await pool.query<CandidateSummary>(
     `SELECT id, name, email, resume_uri, created_at FROM candidates
      WHERE company_id = $1
-       AND (name ILIKE '%${q}%' OR email ILIKE '%${q}%' OR resume_text ILIKE '%${q}%')
+       AND (name ILIKE '%' || $2 || '%' OR email ILIKE '%' || $2 || '%' OR resume_text ILIKE '%' || $2 || '%')
      ORDER BY created_at LIMIT 50`,
-    [companyId],
+    [companyId, q],
   );
   return result.rows;
 }
