@@ -1,0 +1,130 @@
+/* Sits above the card's stretched link, so it is clicked instead of the card. */
+.button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: var(--btn-h-sm);
+  padding: 0 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--text-secondary);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.button:hover:not([aria-disabled="true"]) {
+  color: var(--text);
+  background: var(--surface-subtle);
+}
+
+.button:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.button[aria-disabled="true"] {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.menu {
+  position: fixed;
+  z-index: var(--z-menu);
+  width: 200px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
+  animation: open var(--dur-base) var(--ease);
+}
+
+.label {
+  margin: 0;
+  padding: 6px 8px 4px;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.item:hover,
+.item:focus-visible {
+  outline: none;
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.current,
+.current:hover,
+.current:focus-visible {
+  color: var(--primary-soft-text);
+  background: var(--primary-soft);
+}
+
+.item:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: var(--radius-pill);
+}
+
+.check {
+  margin-left: auto;
+}
+
+.separator {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--border-subtle);
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    animation: none;
+  }
+
+  .button {
+    transition: none;
+  }
+}
