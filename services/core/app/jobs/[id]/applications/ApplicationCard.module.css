@@ -19,9 +19,10 @@
   box-shadow: var(--shadow-card-hover);
 }
 
+/* Focus style from §13: a 3px ring plus a primary border. */
 .card:focus-within {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--ring);
 }
 
 .top {
