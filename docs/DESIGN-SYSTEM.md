@@ -324,7 +324,7 @@ elements.
 | Panel padding | 16px | `--panel-pad` |
 | Board card padding | 10px | — |
 | Detail column | Fluid main + 316px aside, 16px gap | `--aside-w` |
-| Board | Six equal columns, 10px gap, 220px minimum column width | `--board-gap` |
+| Board | Six equal columns, 10px gap; they share the content width at 1120px and up, keep a 220px minimum from 768 to 1119px, and stack below 768px | `--board-gap` |
 | Table row | 48px | `--row-h` |
 | Table header row | 36px | `--row-head-h` |
 | Table cell padding | 0 14px | — |
@@ -349,13 +349,13 @@ in one component only. Everything else reads its token, so a layout change is on
 
 | Range | Behaviour |
 | --- | --- |
-| 1440px and up | Full shell; board shows six columns with room to breathe |
-| 1120–1439px | Full rail; board columns shrink to their 220px minimum |
-| 768–1119px | Rail collapses to 64px icon rail with tooltips; board scrolls horizontally |
-| Below 768px | Rail becomes an off-canvas drawer; tables scroll inside their card; page actions wrap below the `h1`; page padding drops to 16px |
+| 1440px and up | Full shell; all six board columns fit |
+| 1120–1439px | Full rail; the six board columns share the content width and may go below 220px, so no stage is cut off |
+| 768–1119px | Rail collapses to 64px icon rail with tooltips; board columns keep a 220px minimum and the board scrolls horizontally |
+| Below 768px | Rail becomes an off-canvas drawer; tables scroll inside their card; board columns stack, one full-width stage under another; page actions wrap below the `h1`; page padding drops to 16px |
 
 The app targets 1280, 768 and 375 widths for QA. The pipeline board is the only screen that
-scrolls horizontally by design.
+scrolls horizontally by design, and only from 768 to 1119px.
 
 ### 7.5 Layers
 
@@ -483,7 +483,8 @@ Rules:
 - The top bar stays visible at the top of the content column.
 - Tables scroll horizontally only below 768px, inside the card, with the card border clipping the
   scroll.
-- The board scrolls horizontally below 1120px. Vertical page scroll stays with the page.
+- The board scrolls horizontally from 768 to 1119px; below 768px its columns stack. Vertical page
+  scroll stays with the page.
 - The content column carries the mockup glow:
   `radial-gradient(900px 300px at 70% -10%, rgba(72, 63, 173, .05), transparent 70%)` over
   `--canvas`. It is the only decorative background in the signed-in shell.
@@ -622,13 +623,19 @@ issue, they get a spec then.
 
 ### 11.7 Pipeline board
 
-- Grid of six equal columns, 10px gap, aligned to the top, 220px minimum.
-- Column: `--surface-2`, 1px `--border`, 10px radius, 8px padding, minimum height 420px.
+- Grid of six equal columns, 10px gap, aligned to the top. At 1120px and up the columns share the
+  content width with no minimum, so all six stages are always on screen; from 768 to 1119px each
+  keeps a 220px minimum and the board scrolls horizontally; below 768px the columns stack.
+- Column: `--surface-2`, 1px `--border`, 10px radius, 8px padding, minimum height 420px (none when
+  stacked below 768px, so an empty stage does not push the next one off screen).
 - Column header: 30px tinted pill, 6px radius, 5px stage dot, 11.5/650 stage colour, count pill
   on the right. No add-candidate button: the flow does not create applications.
 - Card: white, 1px `--border`, 8px radius, 10px padding, `--shadow-card`.
-  - Top row: 28px avatar, name 13/600, email 11.5 `--text-muted`, truncated.
-  - Footer: 11.5px metadata ("Updated 2h ago") and a 28px Move button on the right.
+  - Top row: 28px avatar, name 13/600 that wraps to two lines, then truncates, email 11.5
+    `--text-muted`, truncated. On a card narrower than 150px the avatar is hidden so the name keeps
+    the width.
+  - Footer: 11.5px metadata ("Updated 2h ago") and a 28px Move button on the right when it fits;
+    on narrow columns it wraps below the time.
   - No drag handle. Dragging is not implemented, so the grip is not drawn.
   - Hover: `--border-hover` and `--shadow-card-hover`. The whole card opens the detail page; Move
     stops propagation.
@@ -986,6 +993,7 @@ history; do not rewrite old entries.
 | 1.0 | 18 Nov 2026 | Removed spec with no consumer (tag, warning and info pairs, 4px radius, button shadow and inset highlight); added the layer scale, the fifteen-icon set and the per-screen build order; trimmed the contrast table to pairs the UI actually uses | Himanshu |
 | 1.1 | 18 Nov 2026 | Aligned the doc with the merged detail API (#69) and the board paging plan (#70): dropped the resume and note-author spec, removed the 200-row cap, made Add note the detail primary, fixed the 22px and 5px grid contradictions, renamed the mockup, made the active nav background the `--rail-active` token rather than a derived value, and removed the last resume-only icon | Himanshu |
 | 1.2 | 18 Nov 2026 | Review follow-up: dropped the resume indicator from the candidates table and marked totals as not needed, since previous/next paging is the intended design | Himanshu |
+| 1.3 | 19 Nov 2026 | Board layout (#78): six columns need 1,370px at the 220px minimum, more than a 1600px screen has after the rail, so the last stage was cut off on most laptops. At 1120px and up the columns now share the content width with no minimum; the 220px minimum and horizontal scroll apply only from 768 to 1119px; columns stack below 768px with no minimum height (§7.2, §7.4, §10.5, §11.7); card names wrap to two lines, then truncate, the avatar hides on cards narrower than 150px, and the Move button wraps below the time on narrow cards | Abhishek |
 
 ## Appendix A: tokens
 
