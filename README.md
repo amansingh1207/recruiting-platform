@@ -8,6 +8,7 @@
 - App: https://team-03-core.vercel.app
 - Team pitch (3 min max): <Loom link>
 - Abhishek Singh (90 s max): https://www.loom.com/share/d13d8d9ca9864bd0a60f5a1bc0c2bc16
+- Aman Singh (90 s max): https://www.loom.com/share/b0cb6de1960d48988132539b55e5c734
 
 # cps-template
 
