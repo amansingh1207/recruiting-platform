@@ -8,14 +8,15 @@ import { Avatar } from "../../_components/Avatar";
 import { Badge } from "../../_components/Badge";
 import { EmptyState, ErrorState, Skeleton } from "../../_components/Feedback";
 import { Panel } from "../../_components/Panel";
+import { ToastStack, useToasts } from "../../_components/Toast";
 import { ApiError, apiJson, errorMessage } from "../../_lib/api";
 import { formatDate, relativeTime } from "../../_lib/format";
 import { readToken } from "../../_lib/session";
 import type { Stage } from "../../jobs/[id]/applications/stages";
 import styles from "./ApplicationDetailView.module.css";
+import { Notes, type Note } from "./Notes";
 
-// The fields of GET /api/applications/{id} this page shows. The answer also
-// carries notes; they are shown by FE-10.
+// The fields of GET /api/applications/{id} this page shows.
 interface ApplicationDetail {
   id: string;
   stage: Stage;
@@ -23,6 +24,8 @@ interface ApplicationDetail {
   updated_at: string;
   candidate: { id: string; name: string; email: string };
   job: { id: string; title: string };
+  /** Newest first. */
+  notes: Note[];
 }
 
 type View =
@@ -38,6 +41,7 @@ export function ApplicationDetailView() {
   const { id } = useParams<{ id: string }>();
   const [view, setView] = useState<View>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const { toasts, show, dismiss } = useToasts();
 
   useEffect(() => {
     // Signed out, AppShell is already redirecting to /login; asking the API
@@ -134,10 +138,14 @@ export function ApplicationDetailView() {
         {application ? (
           <>
             <div className={styles.grid}>
-              <Panel title="Notes" className={styles.main}>
-                {/* FE-10 (#67) replaces this with the notes list and composer. */}
-                <p className={styles.placeholder}>Notes will appear here.</p>
-              </Panel>
+              <div className={styles.main}>
+                <Notes
+                  key={application.id}
+                  applicationId={application.id}
+                  initialNotes={application.notes}
+                  onToast={show}
+                />
+              </div>
 
               <Panel title="Details" as="aside">
                 <dl className={styles.facts}>
@@ -165,6 +173,7 @@ export function ApplicationDetailView() {
           </>
         ) : null}
       </div>
+      <ToastStack toasts={toasts} onDismiss={dismiss} />
     </AppShell>
   );
 }

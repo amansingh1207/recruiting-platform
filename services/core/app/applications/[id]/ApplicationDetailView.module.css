@@ -60,12 +60,6 @@
   min-width: 0;
 }
 
-.placeholder {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-
 /* Two-column facts: label 10.5/650 uppercase muted, value 13/550. */
 .facts {
   display: grid;
