@@ -2,7 +2,7 @@ version: 1
 team: team-03
 production:
   url: https://team-03-core.vercel.app
-  frontend: null
+  frontend: https://team-03-core.vercel.app
 staging:
   url: null
 agent:
