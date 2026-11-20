@@ -89,6 +89,28 @@ export function ApplicationDetailView() {
   return (
     <AppShell breadcrumb={breadcrumb}>
       <div className={styles.page}>
+        {/* The heading is always on screen: "Application" until the name is known. */}
+        <header className={styles.header}>
+          <div className={styles.identity}>
+            {application ? <Avatar name={application.candidate.name} size={52} /> : null}
+            <div className={styles.heading}>
+              <h1 className={styles.title} title={application?.candidate.name}>
+                {application ? application.candidate.name : "Application"}
+              </h1>
+              {application ? (
+                <p className={styles.email} title={application.candidate.email}>
+                  {application.candidate.email}
+                </p>
+              ) : null}
+            </div>
+          </div>
+          {application ? (
+            <Link className={styles.backLink} href={boardHref}>
+              Back to board
+            </Link>
+          ) : null}
+        </header>
+
         {view.kind === "loading" ? (
           <Skeleton rows={3} variant="block" label="Loading application" />
         ) : null}
@@ -112,19 +134,6 @@ export function ApplicationDetailView() {
 
         {application ? (
           <>
-            <header className={styles.header}>
-              <Avatar name={application.candidate.name} size={52} />
-              <div className={styles.heading}>
-                <h1 className={styles.title}>{application.candidate.name}</h1>
-                <p className={styles.email} title={application.candidate.email}>
-                  {application.candidate.email}
-                </p>
-              </div>
-              <Link className={styles.backLink} href={boardHref}>
-                Back to board
-              </Link>
-            </header>
-
             <div className={styles.grid}>
               <Panel title="Notes" className={styles.main}>
                 {/* FE-10 (#67) replaces this with the notes list and composer. */}
