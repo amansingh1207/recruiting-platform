@@ -11,9 +11,8 @@ import { Panel } from "../../_components/Panel";
 import { ApiError, apiJson, errorMessage } from "../../_lib/api";
 import { formatDate, relativeTime } from "../../_lib/format";
 import { readToken } from "../../_lib/session";
+import type { Stage } from "../../jobs/[id]/applications/stages";
 import styles from "./ApplicationDetailView.module.css";
-
-type Stage = "applied" | "screening" | "interview" | "offer" | "hired" | "rejected";
 
 // The fields of GET /api/applications/{id} this page shows. The answer also
 // carries notes; they are shown by FE-10.
