@@ -4,6 +4,11 @@
 - (Lead 3) Aman Singh : https://github.com/amansingh1207
 - (Lead 4) Himanshu Kumar : https://github.com/Himanshu-86
 
+## Demo
+- App: https://team-03-core.vercel.app
+- Team pitch (3 min max): <Loom link>
+- Abhishek Singh (90 s max): <Loom link>
+
 # cps-template
 
 A multi-tenant applicant tracking system: three Node services (`svc-core`,

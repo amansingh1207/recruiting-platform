@@ -46,6 +46,7 @@ For the project overview and architecture details, see `README.md`, `docs/PROJEC
 - Core imports use real `.ts` extensions; shared package imports use `.js` specifiers to match the compiled package.
 - Keep changes focused. Avoid unrelated refactoring, cleanup, or new tools and abstractions unless required by the task.
 - Check the working tree before changes. Preserve user edits and do not use destructive Git operations without explicit authorization.
+- Never force-push (`git push --force`, `--force-with-lease`) and never rebase (`git rebase`, `git pull --rebase`, history rewrites such as `commit --amend` on pushed commits). The grader reads the GitHub history, so it must only grow. To bring `main` into a branch, merge it (`git merge origin/main` or GitHub's "Update branch").
 - Add or update tests for changed behavior where appropriate. Follow the project brief's GitHub workflow: one branch and pull request per issue, with the issue linked in the pull request. For reported defects, follow the milestone brief's required reproduce-test, fix, validation, and evidence sequence.
 - Keep secrets out of source control. Use environment variables and local `.env` configuration; never hardcode credentials or tokens.
 - Commits must not carry an AI co-author line (no `Co-Authored-By` trailer naming an AI assistant). `.claude/settings.json` sets `"attribution": false` for everyone; do not remove it.
