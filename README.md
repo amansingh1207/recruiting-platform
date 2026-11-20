@@ -9,6 +9,7 @@
 - Team pitch (3 min max): <Loom link>
 - Abhishek Singh (90 s max): https://www.loom.com/share/d13d8d9ca9864bd0a60f5a1bc0c2bc16
 - Aman Singh (90 s max): https://www.loom.com/share/b0cb6de1960d48988132539b55e5c734
+- Ajit Yadav (90 s max): https://www.loom.com/share/e96d23013d144e8bb8c50d727d41d55a
 
 # cps-template
 
