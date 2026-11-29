@@ -5,10 +5,11 @@ interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
-export async function GET(_request: Request, { params }: RouteParams): Promise<NextResponse> {
+export async function GET(request: Request, { params }: RouteParams): Promise<NextResponse> {
   const { id } = await params;
+  const companyId = request.headers.get("x-auth-company-id");
 
-  const candidate = await getCandidate(id);
+  const candidate = await getCandidate(id, companyId);
 
   if (!candidate) {
     return NextResponse.json(

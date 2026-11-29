@@ -4,9 +4,11 @@ import { ACME_ADMIN, CORE_URL, NORTHWIND_ADMIN, login, authHeader } from "./help
 
 describe("candidates", () => {
   let token: string;
+  let acmeToken: string;
 
   beforeAll(async () => {
     token = await login(NORTHWIND_ADMIN);
+    acmeToken = await login(ACME_ADMIN);
   });
 
   it("lists candidates for the authenticated company", async () => {
@@ -51,6 +53,28 @@ describe("candidates", () => {
     const fetched = await request(CORE_URL).get(`/api/candidates/${created.body.id}`).set(authHeader(token));
     expect(fetched.status).toBe(200);
     expect(fetched.body.email).toBe("fetch.me@example.test");
+  });
+
+  it("does not let one company read another company's candidate", async () => {
+    const listed = await request(CORE_URL).get("/api/candidates?limit=1").set(authHeader(token));
+    expect(listed.status).toBe(200);
+    const candidate = listed.body[0] as { id: string; email: string };
+
+    // Before the fix this returned 200 with the Northwind candidate's profile.
+    const asAcme = await request(CORE_URL)
+      .get(`/api/candidates/${candidate.id}`)
+      .set(authHeader(acmeToken));
+    expect(asAcme.status).toBe(404);
+    expect(asAcme.body).toEqual({
+      error: { code: "NOT_FOUND", message: "candidate not found" },
+    });
+
+    // The owning company still reads its own candidate.
+    const asNorthwind = await request(CORE_URL)
+      .get(`/api/candidates/${candidate.id}`)
+      .set(authHeader(token));
+    expect(asNorthwind.status).toBe(200);
+    expect(asNorthwind.body.email).toBe(candidate.email);
   });
 });
 
