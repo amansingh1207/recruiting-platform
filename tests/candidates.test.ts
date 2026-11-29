@@ -76,6 +76,14 @@ describe("candidates", () => {
     expect(asNorthwind.status).toBe(200);
     expect(asNorthwind.body.email).toBe(candidate.email);
   });
+
+  it("answers 404 for a malformed candidate id", async () => {
+    const response = await request(CORE_URL)
+      .get("/api/candidates/not-a-uuid")
+      .set(authHeader(token));
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe("NOT_FOUND");
+  });
 });
 
 describe("candidate search", () => {
