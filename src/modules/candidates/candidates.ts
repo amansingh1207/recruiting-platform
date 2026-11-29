@@ -68,11 +68,11 @@ export async function searchCandidates(companyId: string | null, q: string): Pro
   return result.rows;
 }
 
-// One candidate by id, or null when there is none.
-export async function getCandidate(id: string): Promise<Candidate | null> {
+// One of the company's candidates by id, or null when there is none.
+export async function getCandidate(id: string, companyId: string | null): Promise<Candidate | null> {
   const result = await pool.query<Candidate>(
-    "SELECT id, company_id, name, email, resume_text, resume_uri, created_at FROM candidates WHERE id = $1",
-    [id],
+    "SELECT id, company_id, name, email, resume_text, resume_uri, created_at FROM candidates WHERE id = $1 AND company_id = $2",
+    [id, companyId],
   );
   return result.rows[0] ?? null;
 }
