@@ -141,4 +141,36 @@ describe("candidate search", () => {
     expect(asNorthwind.status).toBe(200);
     expect(asNorthwind.body).toEqual([]);
   });
+
+  it("treats %, _ and \\ in the search text literally", async () => {
+    // Each case pairs a candidate whose name holds the text with a decoy that a
+    // LIKE pattern would also (or instead) match if the text acted as a wildcard.
+    const tag = `m3r3${Date.now()}`;
+    const cases = [
+      { q: `${tag} 100%`, match: `${tag} 100%`, decoy: `${tag} 1000` },
+      { q: `${tag} a_b`, match: `${tag} a_b`, decoy: `${tag} axb` },
+      { q: `${tag} c\\d`, match: `${tag} c\\d`, decoy: `${tag} cd` },
+    ];
+
+    for (const [index, { q, match, decoy }] of cases.entries()) {
+      const matchEmail = `${tag}.match${index}@example.test`;
+      const decoyEmail = `${tag}.decoy${index}@example.test`;
+      for (const [name, email] of [
+        [match, matchEmail],
+        [decoy, decoyEmail],
+      ]) {
+        const created = await request(CORE_URL)
+          .post("/api/candidates")
+          .set(authHeader(token))
+          .send({ name, email });
+        expect(created.status).toBe(201);
+      }
+
+      const response = await search(q);
+      expect(response.status).toBe(200);
+      const emails = response.body.map((c: { email: string }) => c.email);
+      expect(emails).toContain(matchEmail);
+      expect(emails).not.toContain(decoyEmail);
+    }
+  });
 });
