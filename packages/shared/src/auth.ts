@@ -3,7 +3,8 @@ import { loadConfig } from "./config.js";
 
 export interface AuthClaims {
   sub: string;
-  company_id: string;
+  /** null for a candidate token: a candidate belongs to no company. */
+  company_id: string | null;
   role: string;
 }
 
@@ -30,7 +31,7 @@ export async function verifyToken(token: string): Promise<AuthClaims> {
   const { payload } = await jwtVerify(token, secret);
   return {
     sub: payload.sub as string,
-    company_id: payload.company_id as string,
+    company_id: typeof payload.company_id === "string" ? payload.company_id : null,
     role: payload.role as string,
   };
 }
