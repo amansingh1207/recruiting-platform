@@ -56,12 +56,16 @@ export async function createCandidate(companyId: string | null, candidate: NewCa
 }
 
 // Up to 50 of the company's candidates whose name, email or resume text
-// contains q. q is a bound parameter, so it can never change the SQL itself.
+// contains q, ignoring case. q is a bound parameter, so it can never change the
+// SQL itself, and strpos matches it as plain text: unlike LIKE, it gives %, _
+// and \ no special meaning.
 export async function searchCandidates(companyId: string | null, q: string): Promise<CandidateSummary[]> {
   const result = await pool.query<CandidateSummary>(
     `SELECT id, name, email, resume_uri, created_at FROM candidates
      WHERE company_id = $1
-       AND (name ILIKE '%' || $2 || '%' OR email ILIKE '%' || $2 || '%' OR resume_text ILIKE '%' || $2 || '%')
+       AND (strpos(lower(name), lower($2)) > 0
+         OR strpos(lower(email), lower($2)) > 0
+         OR strpos(lower(resume_text), lower($2)) > 0)
      ORDER BY created_at LIMIT 50`,
     [companyId, q],
   );
