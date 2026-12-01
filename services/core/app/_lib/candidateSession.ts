@@ -50,7 +50,9 @@ export async function candidateJson<T>(path: string, init: RequestInit = {}): Pr
   const headers = new Headers(init.headers);
   const token = readCandidateToken();
   if (token) headers.set("Authorization", `Bearer ${token}`);
-  if (init.body !== undefined && !headers.has("Content-Type")) {
+  // A FormData body (the PDF apply form) carries its own multipart boundary;
+  // setting application/json here would make the server drop the file.
+  if (init.body !== undefined && !headers.has("Content-Type") && !(init.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
   }
 
