@@ -16,6 +16,11 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 
   try {
     const claims = await verifyToken(token);
+    // Recruiter routes are scoped to a company. A candidate token has none, so
+    // it never reaches an /api route.
+    if (claims.role === "candidate" || claims.company_id === null) {
+      return forbidden();
+    }
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-auth-sub", claims.sub);
     requestHeaders.set("x-auth-company-id", claims.company_id);
@@ -24,6 +29,13 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   } catch {
     return unauthenticated();
   }
+}
+
+function forbidden(): NextResponse {
+  return NextResponse.json(
+    { error: { code: "FORBIDDEN", message: "candidate accounts cannot use recruiter routes" } },
+    { status: 403 },
+  );
 }
 
 function unauthenticated(): NextResponse {
