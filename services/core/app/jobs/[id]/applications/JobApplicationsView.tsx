@@ -142,6 +142,11 @@ export function JobApplicationsView() {
           <PageHeader
             title={view.job.title}
             meta={`${applications.length} ${applications.length === 1 ? "application" : "applications"} by stage`}
+            actions={
+              <Link href={`/jobs/${encodeURIComponent(view.job.id)}/ranking`} className={styles.backLink}>
+                Top applicants
+              </Link>
+            }
           />
         ) : (
           <PageHeader title={title} />

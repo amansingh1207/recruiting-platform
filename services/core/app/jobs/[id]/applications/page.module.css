@@ -5,8 +5,8 @@
   min-width: 0;
 }
 
-/* "Back to jobs" on the job-not-found state: a link, styled as the small
-   secondary button. */
+/* "Back to jobs" on the job-not-found state and "Top applicants" in the
+   header: links, styled as the small secondary button. */
 .backLink {
   display: inline-flex;
   align-items: center;
