@@ -2,7 +2,7 @@
 - (Lead 1) Abhishek Singh (M3 lead) : https://github.com/Abhishek-Singh-2008
 - (Lead 2) Ajit Yadav : https://github.com/Ajit2908
 - (Lead 3) Aman Singh (M3 lead) : https://github.com/amansingh1207
-- (Lead 4) Himanshu Kumar : https://github.com/Himanshu-86
+- (Lead 4) Himanshu Kumar (M3 lead) : https://github.com/Himanshu-86
 
 ## Demo
 - App: https://team-03-core.vercel.app

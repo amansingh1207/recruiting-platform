@@ -29,6 +29,9 @@ services:
       # How core reaches the other two services, from .env like the rest.
       SCHEDULING_URL: ${SCHEDULING_URL:-http://scheduling:3002}
       NOTIFY_URL: ${NOTIFY_URL:-}
+      # Groq API key for the LLM applicant ranking, from .env. Unset or empty
+      # means applicants are ranked by cosine similarity only.
+      GROQ_KEY: ${GROQ_KEY:-}
       # OpenTelemetry exporter settings, passed through
       # when set. An external grader sets both to receive traces.
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}

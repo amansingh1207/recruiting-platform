@@ -7,3 +7,11 @@ export { applyToJob, getApplicationDetail, listApplications, updateApplicationSt
 export type { Application, ApplicationDetail, ApplicationListItem, ApplicationListOptions } from "./applications";
 export { createNote } from "./notes";
 export type { Note } from "./notes";
+export {
+  authenticateCandidate,
+  createCandidateAccount,
+  getCandidateAccount,
+  MIN_PASSWORD_LENGTH,
+  validateNewCandidateAccount,
+} from "./accounts";
+export type { CandidateAccount, NewCandidateAccount } from "./accounts";
