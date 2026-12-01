@@ -98,8 +98,11 @@ describe("job ranking endpoint", () => {
     const rows = response.body.ranking as RankedRow[];
     const newcomer = rows.find((row) => row.application_id === applied.body.id);
     expect(newcomer).toBeDefined();
+    // Under the keyword ranking nobody can beat a resume that is the job text
+    // itself. Earlier runs may have left equal resumes, so the newcomer ties
+    // for the top score instead of being exactly first.
     if (newcomer!.method === "cosine") {
-      expect(newcomer!.rank).toBe(1);
+      expect(newcomer!.score).toBe(rows[0].score);
     }
   });
 });

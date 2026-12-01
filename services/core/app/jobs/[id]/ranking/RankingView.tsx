@@ -93,19 +93,22 @@ export function RankingView() {
     void load("initial");
   }, [load]);
 
-  const title = view.kind === "ready" ? view.data.job.title : "Top applicants";
   const boardHref = `/jobs/${encodeURIComponent(id)}/applications`;
   const rows = view.kind === "ready" ? view.data.ranking : [];
   const usedLlm = rows.some((row) => row.method === "llm");
+  // The job's own crumb appears once the job is known, so a missing job never
+  // links to a board that does not exist.
+  const breadcrumb =
+    view.kind === "ready"
+      ? [
+          { label: "Jobs", href: "/jobs" },
+          { label: view.data.job.title, href: boardHref },
+          { label: "Top applicants" },
+        ]
+      : [{ label: "Jobs", href: "/jobs" }, { label: "Top applicants" }];
 
   return (
-    <AppShell
-      breadcrumb={[
-        { label: "Jobs", href: "/jobs" },
-        { label: title, href: boardHref },
-        { label: "Top applicants" },
-      ]}
-    >
+    <AppShell breadcrumb={breadcrumb}>
       <div className={styles.page}>
         <PageHeader
           title={view.kind === "ready" ? `Top applicants: ${view.data.job.title}` : "Top applicants"}
