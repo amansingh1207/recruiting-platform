@@ -8,7 +8,14 @@
 import { createHash } from "node:crypto";
 import { Client } from "pg";
 import { loadConfig } from "@cps-template/shared";
-import { CURATED_CANDIDATES, DEMO_CANDIDATE_ACCOUNT, JOB_CATALOG } from "./seed-data.ts";
+import {
+  CURATED_CANDIDATES,
+  DEMO_CANDIDATE_ACCOUNT,
+  GENERATED_FIRST_NAMES,
+  GENERATED_LAST_NAMES,
+  GENERATED_RESUMES,
+  JOB_CATALOG,
+} from "./seed-data.ts";
 
 // ---------------------------------------------------------------------------
 // Seeded PRNG
@@ -268,14 +275,18 @@ async function main(): Promise<void> {
         });
         continue;
       }
+      // Name and resume come from fixed lists by index, not from rng, so the
+      // ids, stages and counts drawn below stay the same.
+      const firstName = GENERATED_FIRST_NAMES[i % GENERATED_FIRST_NAMES.length];
+      const lastName =
+        GENERATED_LAST_NAMES[Math.floor(i / GENERATED_FIRST_NAMES.length) % GENERATED_LAST_NAMES.length];
+      const resume = GENERATED_RESUMES[i % GENERATED_RESUMES.length];
       candidates.push({
         id: randomUuid(rng),
         companyId: company.id,
-        name: `Candidate ${i}`,
+        name: `${firstName} ${lastName}`,
         email: `candidate${i}@example.test`,
-        resumeText:
-          `Candidate ${i} has relevant professional experience and a track record ` +
-          "of delivering results in cross-functional teams.",
+        resumeText: resume(2 + (i % 9)),
       });
     }
     await batchInsert(

@@ -394,3 +394,44 @@ export const DEMO_CANDIDATE_ACCOUNT = {
   name: "Riya Sharma",
   email: "candidate@example.test",
 } as const;
+
+// Names and resumes for the generated candidates in db/seed.ts. They are chosen
+// by the candidate's index, never by the PRNG, so every id, stage and count
+// the seed draws stays the same. The resumes are short and general, so the
+// curated strong fits above still rank first for the backend, data analyst
+// and product designer jobs. No first name contains "Priya", and no resume
+// says "talent acquisition", so the search tests still find Priya Raman.
+export const GENERATED_FIRST_NAMES: readonly string[] = [
+  "Aarav", "Abhay", "Akash", "Alok", "Amit", "Anil", "Ankit", "Arnav", "Bhavesh", "Chetan",
+  "Deepak", "Dev", "Farhan", "Gautam", "Hemant", "Imran", "Jatin", "Kunal", "Lalit", "Mohit",
+  "Naveen", "Pankaj", "Pranav", "Rajesh", "Sameer", "Aditi", "Bhavna", "Chitra", "Deepika", "Esha",
+  "Gayatri", "Hina", "Isha", "Jyoti", "Kiran", "Madhuri", "Nisha", "Payal", "Rachna", "Sakshi",
+  "Simran", "Sonali", "Swati", "Trisha", "Uma", "Vandana", "Mariam", "Sana", "Tara", "Komal",
+];
+
+export const GENERATED_LAST_NAMES: readonly string[] = [
+  "Sharma", "Verma", "Yadav", "Mishra", "Pandey", "Chauhan", "Rathore", "Thakur", "Bhatt", "Trivedi",
+  "Dubey", "Srivastava", "Chaudhary", "Jain", "Mehra", "Arora", "Khanna", "Sethi", "Bajaj", "Ahuja",
+  "Dutta", "Chatterjee", "Mukherjee", "Sen", "Bhattacharya", "Hegde", "Shetty", "Kamath", "Naidu", "Reddy",
+  "Krishnan", "Subramanian", "Rajan", "Varghese", "Thomas", "D'Souza", "Fernandes", "Pereira", "Qureshi", "Ansari",
+  "Siddiqui", "Hussain", "Gill", "Sandhu", "Dhillon", "Grewal", "Bedi", "Kohli", "Parekh", "Desai",
+];
+
+export const GENERATED_RESUMES: readonly ((years: number) => string)[] = [
+  (y) => `Customer support executive with ${y} years of experience. Handles phone and email tickets, keeps response times low and writes help-centre articles.`,
+  (y) => `Retail store supervisor for ${y} years. Manages shift rosters, stock counts and a team of six sales associates.`,
+  (y) => `Sales development representative with ${y} years of outbound prospecting. Books meetings for account executives and keeps the CRM up to date.`,
+  (y) => `Accounts assistant with ${y} years in invoicing, bank reconciliation and GST filings for a mid-sized distributor.`,
+  (y) => `Content writer with ${y} years of experience writing blog posts, newsletters and product pages for consumer brands.`,
+  (y) => `Office administrator for ${y} years. Runs vendor contracts, travel bookings and facilities for a 120-person office.`,
+  (y) => `HR executive with ${y} years in onboarding, attendance tracking and employee engagement events.`,
+  (y) => `Operations coordinator with ${y} years in a logistics company, scheduling deliveries and tracking warehouse dispatch.`,
+  (y) => `Teacher with ${y} years of classroom experience in mathematics, now moving into a corporate training role.`,
+  (y) => `Junior web developer with ${y} years building small WordPress and HTML/CSS websites for local businesses.`,
+  (y) => `Manual QA tester with ${y} years of experience writing test cases and logging bugs for a mobile banking app.`,
+  () => `Recent commerce graduate with one year of internship experience in market research and Excel reporting.`,
+  (y) => `Event coordinator with ${y} years organising conferences, managing budgets and working with suppliers.`,
+  (y) => `Field sales officer with ${y} years selling insurance products and meeting monthly targets.`,
+  (y) => `Front-desk receptionist with ${y} years at a hotel, handling guest check-ins, bookings and billing queries.`,
+  (y) => `Payroll assistant with ${y} years processing salaries, statutory deductions and leave records.`,
+];
