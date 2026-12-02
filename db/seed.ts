@@ -8,6 +8,14 @@
 import { createHash } from "node:crypto";
 import { Client } from "pg";
 import { loadConfig } from "@cps-template/shared";
+import {
+  CURATED_CANDIDATES,
+  DEMO_CANDIDATE_ACCOUNT,
+  GENERATED_FIRST_NAMES,
+  GENERATED_LAST_NAMES,
+  GENERATED_RESUMES,
+  JOB_CATALOG,
+} from "./seed-data.ts";
 
 // ---------------------------------------------------------------------------
 // Seeded PRNG
@@ -105,6 +113,7 @@ interface SeedJob {
   id: string;
   companyId: string;
   title: string;
+  description: string;
   headcount: number;
 }
 
@@ -176,7 +185,7 @@ async function main(): Promise<void> {
   try {
     await client.query(
       "TRUNCATE TABLE companies, users, jobs, candidates, applications, " +
-        "interview_slots, interviews, notes, resume_chunks CASCADE",
+        "interview_slots, interviews, notes, resume_chunks, candidate_accounts CASCADE",
     );
 
     // -- companies (2) -------------------------------------------------------
@@ -223,18 +232,27 @@ async function main(): Promise<void> {
     );
 
     // -- jobs (60, 20 with headcount = 1) ------------------------------------
+    // Jobs alternate between the two companies, so jobs 2k and 2k + 1 share
+    // JOB_CATALOG[k]: each company gets every role in the catalog once.
     const jobs: SeedJob[] = [];
     for (let i = 0; i < 60; i += 1) {
       const company = companies[i % companies.length];
       const headcount = i % 3 === 0 ? 1 : randomInt(rng, 2, 5);
-      jobs.push({ id: randomUuid(rng), companyId: company.id, title: `Job ${i + 1}`, headcount });
+      const template = JOB_CATALOG[Math.floor(i / 2) % JOB_CATALOG.length];
+      jobs.push({
+        id: randomUuid(rng),
+        companyId: company.id,
+        title: template.title,
+        description: template.description,
+        headcount,
+      });
     }
     await batchInsert(
       client,
       "jobs",
-      ["id", "company_id", "title", "headcount"],
+      ["id", "company_id", "title", "description", "headcount"],
       jobs,
-      (j) => [j.id, j.companyId, j.title, j.headcount],
+      (j) => [j.id, j.companyId, j.title, j.description, j.headcount],
     );
     const jobsByCompany = groupBy(jobs, (j) => j.companyId);
 
@@ -257,14 +275,18 @@ async function main(): Promise<void> {
         });
         continue;
       }
+      // Name and resume come from fixed lists by index, not from rng, so the
+      // ids, stages and counts drawn below stay the same.
+      const firstName = GENERATED_FIRST_NAMES[i % GENERATED_FIRST_NAMES.length];
+      const lastName =
+        GENERATED_LAST_NAMES[Math.floor(i / GENERATED_FIRST_NAMES.length) % GENERATED_LAST_NAMES.length];
+      const resume = GENERATED_RESUMES[i % GENERATED_RESUMES.length];
       candidates.push({
         id: randomUuid(rng),
         companyId: company.id,
-        name: `Candidate ${i}`,
+        name: `${firstName} ${lastName}`,
         email: `candidate${i}@example.test`,
-        resumeText:
-          `Candidate ${i} has relevant professional experience and a track record ` +
-          "of delivering results in cross-functional teams.",
+        resumeText: resume(2 + (i % 9)),
       });
     }
     await batchInsert(
@@ -386,6 +408,61 @@ async function main(): Promise<void> {
       ["id", "company_id", "application_id", "author_id", "body"],
       notes,
       (n) => [n.id, n.companyId, n.applicationId, n.authorId, n.body],
+    );
+
+    // -- curated demo applicants (30) at Northwind --------------------------
+    // A separate PRNG stream, so everything generated above keeps the same ids
+    // and values it had before this data existed.
+    const demoRng = mulberry32(config.seedRng + 1);
+    const northwind = companies[0];
+    const curated: SeedCandidate[] = CURATED_CANDIDATES.map((c) => ({
+      id: randomUuid(demoRng),
+      companyId: northwind.id,
+      name: c.name,
+      email: c.email,
+      resumeText: c.resumeText,
+    }));
+    await batchInsert(
+      client,
+      "candidates",
+      ["id", "company_id", "name", "email", "resume_text"],
+      curated,
+      (c) => [c.id, c.companyId, c.name, c.email, c.resumeText],
+    );
+
+    // Northwind's job for catalog role k is generated job 2k.
+    const demoApplications: SeedApplication[] = CURATED_CANDIDATES.map((c, index) => ({
+      id: randomUuid(demoRng),
+      companyId: northwind.id,
+      candidateId: curated[index].id,
+      jobId: jobs[2 * c.role].id,
+      stage: "applied",
+    }));
+    // Priya Raman's resume tries to trick a ranker. She applies to the backend
+    // role too, unless the generated applications already put her there.
+    const priya = candidates[0];
+    const backendJob = jobs[0];
+    if (!applications.some((a) => a.candidateId === priya.id && a.jobId === backendJob.id)) {
+      demoApplications.push({
+        id: randomUuid(demoRng),
+        companyId: northwind.id,
+        candidateId: priya.id,
+        jobId: backendJob.id,
+        stage: "applied",
+      });
+    }
+    await batchInsert(
+      client,
+      "applications",
+      ["id", "company_id", "candidate_id", "job_id", "stage"],
+      demoApplications,
+      (a) => [a.id, a.companyId, a.candidateId, a.jobId, a.stage],
+    );
+
+    // -- candidate login (1), password123 like every seeded user -------------
+    await client.query(
+      "INSERT INTO candidate_accounts (id, name, email, password_hash) VALUES ($1, $2, $3, $4)",
+      [randomUuid(demoRng), DEMO_CANDIDATE_ACCOUNT.name, DEMO_CANDIDATE_ACCOUNT.email, passwordHash],
     );
 
     // -- resume_chunks (0), left empty.
