@@ -52,7 +52,31 @@
 
 .actions {
   display: flex;
+  align-items: center;
   gap: 8px;
+}
+
+.jobsLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--btn-h);
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 13px;
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.jobsLink:hover {
+  background: var(--primary-hover);
+}
+
+.jobsLink:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ring);
 }
 
 @media (max-width: 767px) {

@@ -89,6 +89,13 @@ export async function listApplications(
   return applications;
 }
 
+// Why a public application was not created: the job id is unknown, or the job
+// is closed. The route turns each into friendly copy.
+export type ApplyToJobResult =
+  | { status: "created"; application: Application }
+  | { status: "not_found" }
+  | { status: "closed" };
+
 // One of the company's jobs with every application to it, for ranking. Each
 // applicant carries the resume text the ranking reads.
 export interface JobApplicants {
@@ -125,32 +132,36 @@ export async function getJobApplicants(jobId: string, companyId: string | null):
 }
 
 // The public apply form: creates the candidate and their application in the
-// job's company. Returns null when there is no job with that id.
-export async function applyToJob(jobId: string, candidate: NewCandidate): Promise<Application | null> {
-  const job = await pool.query<{ id: string; company_id: string }>(
-    "SELECT id, company_id FROM jobs WHERE id = $1",
+// job's company. Only open jobs accept applications; a closed job is refused
+// with "closed" instead of creating a candidate nobody can review.
+export async function applyToJob(jobId: string, candidate: NewCandidate): Promise<ApplyToJobResult> {
+  const job = await pool.query<{ company_id: string; status: string }>(
+    "SELECT company_id, status FROM jobs WHERE id = $1",
     [jobId],
   );
-  const companyId = job.rows[0]?.company_id;
+  const row = job.rows[0];
 
-  if (!companyId) {
-    return null;
+  if (!row) {
+    return { status: "not_found" };
+  }
+  if (row.status !== "open") {
+    return { status: "closed" };
   }
 
   const created = await pool.query<{ id: string }>(
     `INSERT INTO candidates (company_id, name, email, resume_text)
      VALUES ($1, $2, $3, COALESCE($4, ''))
      RETURNING id`,
-    [companyId, candidate.name, candidate.email, candidate.resume_text],
+    [row.company_id, candidate.name, candidate.email, candidate.resume_text],
   );
 
   const application = await pool.query<Application>(
     `INSERT INTO applications (company_id, candidate_id, job_id)
      VALUES ($1, $2, $3)
      RETURNING id, candidate_id, job_id, stage, created_at, updated_at`,
-    [companyId, created.rows[0].id, jobId],
+    [row.company_id, created.rows[0].id, jobId],
   );
-  return application.rows[0];
+  return { status: "created", application: application.rows[0] };
 }
 
 // Returns the application with its candidate, job and notes (newest first), or

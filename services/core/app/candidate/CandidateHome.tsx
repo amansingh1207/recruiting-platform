@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Avatar } from "../_components/Avatar";
 import { Button } from "../_components/Button";
 import { ErrorState, Skeleton } from "../_components/Feedback";
@@ -85,6 +86,9 @@ export function CandidateHome() {
             email are filled in for you.
           </p>
           <div className={styles.actions}>
+            <Link href="/candidate/jobs" className={styles.jobsLink}>
+              Browse open jobs
+            </Link>
             <Button variant="secondary" onClick={signOut}>
               Sign out
             </Button>
