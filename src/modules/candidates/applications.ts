@@ -89,6 +89,41 @@ export async function listApplications(
   return applications;
 }
 
+// One of the company's jobs with every application to it, for ranking. Each
+// applicant carries the resume text the ranking reads.
+export interface JobApplicants {
+  job: { id: string; title: string; description: string | null };
+  applicants: {
+    application_id: string;
+    candidate_id: string;
+    name: string;
+    stage: string;
+    resume_text: string | null;
+  }[];
+}
+
+// Read fresh on every call, so a new applicant is ranked at once. Returns null
+// when the company has no job with that id.
+export async function getJobApplicants(jobId: string, companyId: string | null): Promise<JobApplicants | null> {
+  const job = await pool.query<JobApplicants["job"]>(
+    "SELECT id, title, description FROM jobs WHERE id = $1 AND company_id = $2",
+    [jobId, companyId],
+  );
+  if (!job.rows[0]) {
+    return null;
+  }
+
+  const applicants = await pool.query<JobApplicants["applicants"][number]>(
+    `SELECT a.id AS application_id, a.candidate_id, c.name, a.stage, c.resume_text
+     FROM applications a
+     JOIN candidates c ON c.id = a.candidate_id AND c.company_id = a.company_id
+     WHERE a.job_id = $1 AND a.company_id = $2
+     ORDER BY a.created_at, a.id`,
+    [jobId, companyId],
+  );
+  return { job: job.rows[0], applicants: applicants.rows };
+}
+
 // The public apply form: creates the candidate and their application in the
 // job's company. Returns null when there is no job with that id.
 export async function applyToJob(jobId: string, candidate: NewCandidate): Promise<Application | null> {
