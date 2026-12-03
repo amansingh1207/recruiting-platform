@@ -12,6 +12,38 @@
 - Ajit Yadav (90 s max): https://www.loom.com/share/e96d23013d144e8bb8c50d727d41d55a
 - Himanshu Kumar (90 s max): https://youtu.be/aOJ46H_BYpA
 
+## How to use
+
+Open https://team-03-core.vercel.app. Two demo logins are ready:
+
+| Who | Sign in at | Email | Password |
+|---|---|---|---|
+| Recruiter (Northwind Talent) | `/login` | `admin@northwind.test` | `password123` |
+| Candidate | `/candidate/login` | `candidate@example.test` | `password123` |
+
+### As a candidate: apply to a job
+
+1. Go to https://team-03-core.vercel.app/candidate/signup and create an account
+   (or sign in at `/candidate/login` with the candidate login above).
+2. Open **Browse open jobs** (`/candidate/jobs`) and pick a job, for example
+   **Senior Backend Engineer** at Northwind Talent. Click **Apply**.
+3. Your name and email are filled in. Attach your resume as a PDF (up to 4 MB)
+   and click **Send application**. You see "Application sent".
+
+### As a recruiter: see who to call first
+
+1. Sign in at https://team-03-core.vercel.app/login with the recruiter login.
+2. On **Jobs**, open **Senior Backend Engineer**. Its board shows every
+   application by stage.
+3. Click **Top applicants**. The applicants are ranked best first by an LLM,
+   each with a match score and a reason quoted from their own resume. Use
+   **Show** to pick the top 5, 10, 20 or 50.
+4. When a new candidate applies, click **Refresh**: they appear in the ranking
+   where their resume puts them. Click a name to open that application.
+
+If the LLM is unavailable or over its daily limit, the page still works: it
+ranks by keyword match with the job description and says so above the list.
+
 # cps-template
 
 A multi-tenant applicant tracking system: three Node services (`svc-core`,
