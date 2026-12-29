@@ -95,10 +95,12 @@ every commit still shows who wrote it.
 
 Open https://recruiting-platform-snowy.vercel.app. Two demo accounts are ready:
 
-| Who | Sign in at | Email |
-|---|---|---|
-| Recruiter (Northwind Talent) | `/login` | `admin@northwind.test` |
-| Candidate | `/candidate/login` | `candidate@example.test` |
+| Who | Sign in at | Email | Password |
+|---|---|---|---|
+| Recruiter (Northwind Talent) | `/login` | `admin@northwind.test` | `password123` |
+| Candidate | `/candidate/login` | `candidate@example.test` | `password123` |
+
+These accounts are shared and hold sample data only, so please don't enter real personal details.
 
 ### As a candidate: apply to a job
 
