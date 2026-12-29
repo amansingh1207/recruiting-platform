@@ -10,12 +10,11 @@ import {
   storeCandidateSession,
 } from "../_lib/candidateSession";
 import { safeNextPath } from "../_lib/session";
+import { AuthAside } from "./AuthAside";
 import { Alert } from "./Feedback";
 import { Button } from "./Button";
 import { Field } from "./Field";
-import { Icon } from "./icons";
 import styles from "./SignInCard.module.css";
-import own from "./CandidateAuthCard.module.css";
 
 type Mode = "login" | "signup";
 
@@ -127,14 +126,12 @@ export function CandidateAuthCard({ mode }: { mode: Mode }) {
 
   return (
     <div className={styles.card}>
+      <AuthAside
+        label="About applying"
+        headline="Your next job starts here."
+        sentence="Create one account, pick an open job and send your resume as a PDF. Recruiters see your application right away."
+      />
       <form className={styles.form} method="post" noValidate onSubmit={handleSubmit} aria-busy={submitting || undefined}>
-        <div className={styles.brand}>
-          <span className={styles.mark} aria-hidden="true">
-            R
-          </span>
-          <span className={styles.wordmark}>Recruiting · Candidates</span>
-        </div>
-
         <div className={styles.intro}>
           <h1 className={styles.title}>{isSignup ? "Create your account" : "Sign in to apply"}</h1>
           <p className={styles.subtitle}>
@@ -148,7 +145,6 @@ export function CandidateAuthCard({ mode }: { mode: Mode }) {
           {isSignup ? (
             <Field
               label="Full name"
-              hint="Required"
               name="name"
               value={name}
               autoComplete="name"
@@ -162,7 +158,6 @@ export function CandidateAuthCard({ mode }: { mode: Mode }) {
           ) : null}
           <Field
             label="Email"
-            hint="Required"
             type="email"
             name="email"
             value={email}
@@ -180,7 +175,7 @@ export function CandidateAuthCard({ mode }: { mode: Mode }) {
           />
           <Field
             label="Password"
-            hint={isSignup ? `At least ${MIN_PASSWORD_LENGTH} characters` : "Required"}
+            hint={isSignup ? `At least ${MIN_PASSWORD_LENGTH} characters` : undefined}
             type="password"
             name="password"
             value={password}
@@ -202,39 +197,14 @@ export function CandidateAuthCard({ mode }: { mode: Mode }) {
           {isSignup ? "Create account" : "Sign in"}
         </Button>
 
-        <p className={own.switch}>
+        <p className={styles.switch}>
           {isSignup ? "Already have an account? " : "New here? "}
-          <Link className={own.link} href={withNext(isSignup ? CANDIDATE_LOGIN_PATH : "/candidate/signup", next)}>
+          <Link className={styles.link} href={withNext(isSignup ? CANDIDATE_LOGIN_PATH : "/candidate/signup", next)}>
             {isSignup ? "Sign in" : "Create an account"}
           </Link>
         </p>
       </form>
 
-      <aside className={styles.aside} aria-label="About applying">
-        <div className={styles.grid} aria-hidden="true" />
-        <div className={styles.asideBody}>
-          <p className={styles.product}>For candidates</p>
-          <p className={styles.headline}>Apply in minutes, with one account.</p>
-          <p className={styles.sentence}>
-            Create an account once, then pick an open job and send your resume. Recruiters see your
-            application right away.
-          </p>
-          <ul className={styles.capabilities}>
-            <li>
-              <Icon name="check" size={14} className={styles.check} />
-              Browse open jobs
-            </li>
-            <li>
-              <Icon name="check" size={14} className={styles.check} />
-              Apply with a PDF resume
-            </li>
-            <li>
-              <Icon name="check" size={14} className={styles.check} />
-              Your name and email filled in for you
-            </li>
-          </ul>
-        </div>
-      </aside>
     </div>
   );
 }

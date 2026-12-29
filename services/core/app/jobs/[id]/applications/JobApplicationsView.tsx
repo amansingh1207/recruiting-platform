@@ -143,7 +143,7 @@ export function JobApplicationsView() {
             title={view.job.title}
             meta={`${applications.length} ${applications.length === 1 ? "application" : "applications"} by stage`}
             actions={
-              <Link href={`/jobs/${encodeURIComponent(view.job.id)}/ranking`} className={styles.backLink}>
+              <Link href={`/jobs/${encodeURIComponent(view.job.id)}/ranking`} className={styles.primaryLink}>
                 Top applicants
               </Link>
             }

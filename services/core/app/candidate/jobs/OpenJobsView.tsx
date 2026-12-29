@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { EmptyState, ErrorState, Skeleton } from "../../_components/Feedback";
+import { Brand } from "../../_components/Brand";
 import { Icon } from "../../_components/icons";
 import { errorMessage } from "../../_lib/api";
 import {
@@ -63,44 +64,39 @@ export function OpenJobsView() {
 
   return (
     <div className={styles.shell}>
-      <header className={styles.topbar}>
-        <Link href="/candidate/jobs" className={styles.brand}>
-          <span className={styles.mark} aria-hidden="true">
-            R
-          </span>
-          <span className={styles.wordmark}>Recruiting</span>
-        </Link>
-        <nav className={styles.account} aria-label="Candidate account">
-          {profile ? (
-            <Link href={CANDIDATE_HOME_PATH} className={styles.accountLink}>
-              Hi, {profile.name.split(" ")[0]}
-            </Link>
-          ) : (
-            <>
-              <Link
-                href={candidateLoginPath("/candidate/jobs")}
-                className={styles.accountLink}
-              >
-                Sign in
+      <div className={styles.hero}>
+        <header className={styles.topbar}>
+          <Link href="/candidate/jobs" className={styles.brand}>
+            <Brand tone="dark" />
+          </Link>
+          <nav className={styles.account} aria-label="Candidate account">
+            {profile ? (
+              <Link href={CANDIDATE_HOME_PATH} className={styles.accountLink}>
+                Hi, {profile.name.split(" ")[0]}
               </Link>
-              <Link href="/candidate/signup" className={styles.accountCta}>
-                Create account
-              </Link>
-            </>
-          )}
-        </nav>
-      </header>
+            ) : (
+              <>
+                <Link
+                  href={candidateLoginPath("/candidate/jobs")}
+                  className={styles.accountLink}
+                >
+                  Sign in
+                </Link>
+                <Link href="/candidate/signup" className={styles.accountCta}>
+                  Create account
+                </Link>
+              </>
+            )}
+          </nav>
+        </header>
 
-      <div className={styles.intro}>
-        <p className={styles.eyebrow}>
-          <Icon name="briefcase" size={14} />
-          Open roles
-        </p>
-        <h1 className={styles.title}>Find your next role</h1>
-        <p className={styles.lead}>
-          Pick a job and apply with your resume as a PDF. Sign in first and your name and email
-          are filled in for you.
-        </p>
+        <div className={styles.intro}>
+          <h1 className={styles.title}>Find your next role</h1>
+          <p className={styles.lead}>
+            Pick a job and apply with your resume as a PDF. Sign in first and your name and email
+            are filled in for you.
+          </p>
+        </div>
       </div>
 
       {state.kind === "error" ? (

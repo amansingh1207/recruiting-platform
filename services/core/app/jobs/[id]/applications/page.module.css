@@ -5,15 +5,20 @@
   min-width: 0;
 }
 
-/* "Back to jobs" on the job-not-found state and "Top applicants" in the
-   header: links, styled as the small secondary button. */
+/* The page header brings its own bottom margin, so it takes less of the gap. */
+.page > :first-child {
+  margin-bottom: 4px;
+}
+
+/* "Back to jobs" on the job-not-found state:
+   a link styled as the small secondary button. */
 .backLink {
   display: inline-flex;
   align-items: center;
   height: var(--btn-h-sm);
-  padding: 0 10px;
-  font-size: 12px;
-  font-weight: 550;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--text-secondary);
   text-decoration: none;
   background: var(--surface);
@@ -27,10 +32,36 @@
 .backLink:hover {
   color: var(--text);
   background: var(--surface-subtle);
+  text-decoration: none;
 }
 
 .backLink:focus-visible {
   outline: none;
   border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+/* "Top applicants" is the one primary action on the board. */
+.primaryLink {
+  display: inline-flex;
+  align-items: center;
+  height: var(--btn-h);
+  padding: 0 18px;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.primaryLink:hover {
+  background: var(--primary-hover);
+  text-decoration: none;
+}
+
+.primaryLink:focus-visible {
+  outline: none;
   box-shadow: 0 0 0 3px var(--ring);
 }

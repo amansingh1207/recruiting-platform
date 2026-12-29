@@ -4,11 +4,11 @@
   justify-content: center;
   gap: 6px;
   height: var(--btn-h);
-  padding: 0 12px;
+  padding: 0 16px;
   border-radius: var(--radius-md);
   border: 1px solid transparent;
-  font-size: 13px;
-  font-weight: 550;
+  font-size: 14px;
+  font-weight: 600;
   letter-spacing: -0.005em;
   white-space: nowrap;
   transition:
@@ -19,8 +19,8 @@
 
 .sm {
   height: var(--btn-h-sm);
-  padding: 0 10px;
-  font-size: 12px;
+  padding: 0 12px;
+  font-size: 13px;
 }
 
 .primary {

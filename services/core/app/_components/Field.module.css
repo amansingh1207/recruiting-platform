@@ -1,12 +1,12 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
 .label {
-  font-size: 11.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-secondary);
 }
@@ -15,12 +15,12 @@
   height: var(--control-h);
   width: 100%;
   min-width: 0;
-  padding: 0 12px;
+  padding: 0 14px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--text);
-  font-size: 13px;
+  font-size: 15px;
   transition:
     border-color var(--dur-fast) var(--ease),
     box-shadow var(--dur-fast) var(--ease);
@@ -70,7 +70,7 @@
 
 .hint {
   margin-top: -2px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
@@ -79,14 +79,14 @@
   align-items: center;
   gap: 5px;
   margin-top: -2px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--danger);
 }
 
 .textarea {
   height: auto;
   min-height: 88px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   line-height: 1.5;
   resize: vertical;
 }
@@ -117,13 +117,13 @@
 
 .searchIcon {
   position: absolute;
-  left: 10px;
+  left: 14px;
   color: var(--text-faint);
   pointer-events: none;
 }
 
 .searchInput {
-  padding-left: 30px;
+  padding-left: 38px;
   padding-right: 32px;
 }
 

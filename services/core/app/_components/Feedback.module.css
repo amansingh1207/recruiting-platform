@@ -25,12 +25,12 @@
 }
 
 .alertTitle {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 
 .alertText {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -45,29 +45,30 @@
   align-items: center;
   text-align: center;
   gap: 6px;
-  padding: 40px 16px;
+  padding: 56px 16px;
 }
 
 .emptyIcon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 52px;
+  height: 52px;
   margin-bottom: 4px;
   border-radius: 50%;
-  background: var(--surface-2);
-  color: var(--text-muted);
+  background: var(--primary-soft);
+  color: var(--primary-soft-text);
 }
 
 .emptyTitle {
-  font-size: 14px;
+  font-size: 20px;
   font-weight: 600;
   color: var(--text);
+  font-family: var(--font-display);
 }
 
 .emptyText {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
   max-width: 42ch;
 }
@@ -83,7 +84,7 @@
   gap: 8px;
   padding: 32px 16px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .srOnly {

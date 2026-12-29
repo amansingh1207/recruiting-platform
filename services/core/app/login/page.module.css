@@ -1,16 +1,5 @@
 .page {
-  display: grid;
   min-height: 100vh;
   min-height: 100dvh;
-  place-items: center;
-  padding: 40px 16px;
-  background:
-    radial-gradient(800px 400px at 50% -10%, rgba(72, 63, 173, 0.06), transparent 70%),
-    var(--canvas);
-}
-
-@media (max-width: 767px) {
-  .page {
-    padding: 16px;
-  }
+  background: var(--surface);
 }

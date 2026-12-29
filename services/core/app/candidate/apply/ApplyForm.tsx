@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Button } from "../../_components/Button";
 import { Alert, ErrorState, Skeleton } from "../../_components/Feedback";
 import { Field } from "../../_components/Field";
+import { Brand } from "../../_components/Brand";
 import { Icon } from "../../_components/icons";
 import { ApiError, errorMessage } from "../../_lib/api";
 import {
@@ -142,10 +143,7 @@ export function ApplyForm() {
     <div className={styles.shell}>
       <header className={styles.topbar}>
         <Link href="/candidate/jobs" className={styles.brand}>
-          <span className={styles.mark} aria-hidden="true">
-            R
-          </span>
-          <span className={styles.wordmark}>Recruiting</span>
+          <Brand />
         </Link>
         <Link href="/candidate/jobs" className={styles.back}>
           <Icon name="chevron-left" size={14} />
