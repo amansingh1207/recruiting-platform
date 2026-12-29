@@ -1,8 +1,8 @@
 version: 1
 team: team-03
 production:
-  url: https://team-03-core.vercel.app
-  frontend: https://team-03-core.vercel.app
+  url: https://recruiting-platform-snowy.vercel.app
+  frontend: https://recruiting-platform-snowy.vercel.app
 staging:
   url: null
 agent:
