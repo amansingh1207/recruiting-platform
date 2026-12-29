@@ -1,3 +1,68 @@
+# Recruiting Platform
+
+An applicant tracking system for several companies at once. Candidates browse open jobs and
+apply with a PDF resume. Recruiters see who applied, get a ranked shortlist with a reason for
+each person, and move applicants from first look to hired.
+
+Built with Next.js, React, TypeScript and PostgreSQL.
+
+![Top applicants for a job, ranked by how well each resume fits, each with a quote from the resume](docs/screenshots/ranking.png)
+
+## What it does
+
+**For recruiters**
+
+- Browse jobs by status, and search candidates by name, email or resume text.
+- See a job's applications on a six-stage board: applied, screening, interview, offer, hired
+  and rejected.
+- Open **Top applicants** to see the best matches. Each one comes with a score and a sentence
+  quoted from their own resume.
+- Keep notes on each application.
+
+**For candidates**
+
+- Browse open jobs from every company without an account.
+- Apply with a PDF resume. An account fills in the name and email.
+
+## Screenshots
+
+| Hiring board | Open jobs |
+| --- | --- |
+| ![Applications for one job, grouped into six stages](docs/screenshots/board.png) | ![Open jobs page with job cards](docs/screenshots/open-jobs.png) |
+
+| Sign in | On a phone |
+| --- | --- |
+| ![Recruiter sign-in page showing the hiring stages](docs/screenshots/sign-in.png) | <img src="docs/screenshots/phone-open-jobs.png" alt="Open jobs page on a phone" width="260"> |
+
+All names and jobs in the screenshots are sample data.
+
+## My contributions
+
+I'm [Aman Singh](https://github.com/amansingh1207), one of four students on the team. These are
+the main pieces I built. Each link opens the merge commit.
+
+| Area | What I did |
+| --- | --- |
+| Interview booking | Stopped a slot from being overbooked when many requests arrive at once, by counting and booking inside one transaction that locks the slot row ([a97cbe4](https://github.com/amansingh1207/recruiting-platform/commit/a97cbe4)) |
+| Top applicants | Built the ranking endpoint and the recruiter page that shows the top applicants with reasons, on top of my teammates' ranking logic ([9228e58](https://github.com/amansingh1207/recruiting-platform/commit/9228e58)) |
+| Candidate search | Fixed an SQL injection by binding the search text as a query parameter ([8de9740](https://github.com/amansingh1207/recruiting-platform/commit/8de9740)) |
+| Candidate paging | Made the order stable. Before the fix, 278 of 2,524 sample candidates never appeared and others showed up twice ([259d4a7](https://github.com/amansingh1207/recruiting-platform/commit/259d4a7)) |
+| Applications API | Replaced one request per application with a single batched request when loading interviews ([e59f652](https://github.com/amansingh1207/recruiting-platform/commit/e59f652)) |
+| Recruiter pages | Built the jobs list ([4f4f48a](https://github.com/amansingh1207/recruiting-platform/commit/4f4f48a)) and the candidate list with search ([c1cc657](https://github.com/amansingh1207/recruiting-platform/commit/c1cc657)) |
+| Database | Added backup and restore ([673445f](https://github.com/amansingh1207/recruiting-platform/commit/673445f)), made every migration reversible ([95f5a42](https://github.com/amansingh1207/recruiting-platform/commit/95f5a42)) and set up managed Postgres ([bb00b8b](https://github.com/amansingh1207/recruiting-platform/commit/bb00b8b)) |
+
+**After the course,** I redesigned the recruiter and candidate pages. The
+[`course-final`](https://github.com/amansingh1207/recruiting-platform/tree/course-final) tag
+marks the team's finished version, so everything after it is my own later work.
+
+[All my commits](https://github.com/amansingh1207/recruiting-platform/commits/main?author=amansingh1207)
+
+## Credits
+
+The four team members below built this as a team project for the CPS course in 2026. The course
+staff provided the starting template and the project briefs. The commit history is unchanged, so
+every commit still shows who wrote it.
+
 ## Team
 - (Lead 1) Abhishek Singh (M3 lead) : https://github.com/Abhishek-Singh-2008
 - (Lead 2) Ajit Yadav : https://github.com/Ajit2908
@@ -14,12 +79,12 @@
 
 ## How to use
 
-Open https://team-03-core.vercel.app. Two demo logins are ready:
+Open https://team-03-core.vercel.app. Two demo accounts are ready:
 
-| Who | Sign in at | Email | Password |
-|---|---|---|---|
-| Recruiter (Northwind Talent) | `/login` | `admin@northwind.test` | `password123` |
-| Candidate | `/candidate/login` | `candidate@example.test` | `password123` |
+| Who | Sign in at | Email |
+|---|---|---|
+| Recruiter (Northwind Talent) | `/login` | `admin@northwind.test` |
+| Candidate | `/candidate/login` | `candidate@example.test` |
 
 ### As a candidate: apply to a job
 
