@@ -64,22 +64,17 @@ staff provided the starting template and the project briefs. The commit history 
 every commit still shows who wrote it.
 
 ## Team
-- (Lead 1) Abhishek Singh (M3 lead) : https://github.com/Abhishek-Singh-2008
-- (Lead 2) Ajit Yadav : https://github.com/Ajit2908
-- (Lead 3) Aman Singh (M3 lead) : https://github.com/amansingh1207
-- (Lead 4) Himanshu Kumar (M3 lead) : https://github.com/Himanshu-86
+- [Abhishek Singh](https://github.com/Abhishek-Singh-2008)
+- [Ajit Yadav](https://github.com/Ajit2908)
+- [Aman Singh](https://github.com/amansingh1207)
+- [Himanshu Kumar](https://github.com/Himanshu-86)
 
 ## Demo
-- App: https://team-03-core.vercel.app
-- Team pitch (3 min max): https://www.loom.com/share/d772c8b8dfbb4ba290b15220933e86ab
-- Abhishek Singh (90 s max): https://www.loom.com/share/d13d8d9ca9864bd0a60f5a1bc0c2bc16
-- Aman Singh (90 s max): https://www.loom.com/share/b0cb6de1960d48988132539b55e5c734
-- Ajit Yadav (90 s max): https://www.loom.com/share/e96d23013d144e8bb8c50d727d41d55a
-- Himanshu Kumar (90 s max): https://youtu.be/aOJ46H_BYpA
+- App: https://recruiting-platform-snowy.vercel.app
 
 ## How to use
 
-Open https://team-03-core.vercel.app. Two demo accounts are ready:
+Open https://recruiting-platform-snowy.vercel.app. Two demo accounts are ready:
 
 | Who | Sign in at | Email |
 |---|---|---|
@@ -88,7 +83,7 @@ Open https://team-03-core.vercel.app. Two demo accounts are ready:
 
 ### As a candidate: apply to a job
 
-1. Go to https://team-03-core.vercel.app/candidate/signup and create an account
+1. Go to https://recruiting-platform-snowy.vercel.app/candidate/signup and create an account
    (or sign in at `/candidate/login` with the candidate login above).
 2. Open **Browse open jobs** (`/candidate/jobs`) and pick a job, for example
    **Senior Backend Engineer** at Northwind Talent. Click **Apply**.
@@ -97,7 +92,7 @@ Open https://team-03-core.vercel.app. Two demo accounts are ready:
 
 ### As a recruiter: see who to call first
 
-1. Sign in at https://team-03-core.vercel.app/login with the recruiter login.
+1. Sign in at https://recruiting-platform-snowy.vercel.app/login with the recruiter login.
 2. On **Jobs**, open **Senior Backend Engineer**. Its board shows every
    application by stage.
 3. Click **Top applicants**. The applicants are ranked best first by an LLM,
@@ -160,7 +155,7 @@ migration.
 
 ## Production
 
-Production runs at https://team-03-core.vercel.app: `/healthz` for health and
+Production runs at https://recruiting-platform-snowy.vercel.app: `/healthz` for health and
 `/flags` for the feature flags.
 
 Core runs on Vercel. After each merge to `main`, once the CI workflow passes
