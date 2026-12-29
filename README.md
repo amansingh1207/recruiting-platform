@@ -8,6 +8,16 @@ Built with Next.js, React, TypeScript and PostgreSQL.
 
 ![Top applicants for a job, ranked by how well each resume fits, each with a quote from the resume](docs/screenshots/ranking.png)
 
+## Demo video
+
+[![Sped-up preview of the demo: a candidate applies, then a recruiter finds them in the ranking](docs/demo/preview.gif)](docs/demo/recruiting-platform-demo.mp4)
+
+[Watch the full demo](docs/demo/recruiting-platform-demo.mp4) (about 1 minute, captions, no sound), or
+[open the live site](https://recruiting-platform-snowy.vercel.app/candidate/jobs).
+
+The video was recorded on a local copy without an AI key, so it shows the backup keyword ranking.
+The live site ranks with an AI model.
+
 ## What it does
 
 **For recruiters**
@@ -33,6 +43,14 @@ Built with Next.js, React, TypeScript and PostgreSQL.
 | Sign in | On a phone |
 | --- | --- |
 | ![Recruiter sign-in page showing the hiring stages](docs/screenshots/sign-in.png) | <img src="docs/screenshots/phone-open-jobs.png" alt="Open jobs page on a phone" width="260"> |
+
+| Apply for a job | Jobs list |
+| --- | --- |
+| ![Application form with a name, email and PDF resume](docs/screenshots/apply.png) | ![Recruiter's jobs list with status and headcount](docs/screenshots/jobs.png) |
+
+| Notes on an application | Candidate search |
+| --- | --- |
+| ![One application with a recruiter's note](docs/screenshots/notes.png) | ![Candidates found by a word in their resume](docs/screenshots/candidate-search.png) |
 
 All names and jobs in the screenshots are sample data.
 
@@ -71,6 +89,7 @@ every commit still shows who wrote it.
 
 ## Demo
 - App: https://recruiting-platform-snowy.vercel.app
+- Video: [1-minute demo](docs/demo/recruiting-platform-demo.mp4)
 
 ## How to use
 
