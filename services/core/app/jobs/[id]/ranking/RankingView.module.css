@@ -5,6 +5,11 @@
   min-width: 0;
 }
 
+/* The page header brings its own bottom margin, so it takes less of the gap. */
+.page > :first-child {
+  margin-bottom: 4px;
+}
+
 .actions {
   display: flex;
   align-items: flex-end;
@@ -13,7 +18,7 @@
 }
 
 .topSelect {
-  width: 120px;
+  width: 130px;
 }
 
 /* "Open board" and "Back to jobs": links styled as the small secondary button. */
@@ -21,9 +26,9 @@
   display: inline-flex;
   align-items: center;
   height: var(--btn-h-sm);
-  padding: 0 10px;
-  font-size: 12px;
-  font-weight: 550;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--text-secondary);
   text-decoration: none;
   background: var(--surface);
@@ -37,6 +42,7 @@
 .linkButton:hover {
   color: var(--text);
   background: var(--surface-subtle);
+  text-decoration: none;
 }
 
 .linkButton:focus-visible {
@@ -47,16 +53,21 @@
 
 .note {
   margin: 0;
-  font-size: 12px;
-  color: var(--text-muted);
+  font-size: 14px;
+  color: var(--text-secondary);
 }
 
 .rankCol {
-  width: 48px;
+  width: 72px;
   text-align: center;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   color: var(--text);
+}
+
+td.rankCol {
+  font-family: var(--font-display);
+  font-size: 20px;
 }
 
 .applicantCell {
@@ -67,6 +78,7 @@
   font-weight: 600;
   color: var(--text);
   text-decoration: none;
+  font-size: 15px;
 }
 
 .name:hover {
@@ -85,22 +97,23 @@
 }
 
 .scoreCol {
-  width: 130px;
+  width: 190px;
   white-space: nowrap;
 }
 
 .score {
   display: inline-block;
-  width: 40px;
+  width: 46px;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   color: var(--text);
+  font-size: 15px;
 }
 
 .bar {
   display: inline-block;
-  width: 60px;
-  height: 6px;
+  width: 88px;
+  height: 8px;
   margin-left: 6px;
   vertical-align: middle;
   background: var(--surface-3);
@@ -118,17 +131,29 @@
    height being fixed. */
 .reasonCell {
   height: auto;
-  padding-top: 10px;
-  padding-bottom: 10px;
+  padding-top: 16px;
+  padding-bottom: 16px;
   line-height: 1.5;
 }
 
 .reason {
   margin: 0;
-  color: var(--text-secondary);
-  font-style: italic;
+  color: var(--text);
+  max-width: 68ch;
 }
 
 .noReason {
-  color: var(--text-faint);
+  color: var(--text-muted);
+}
+
+/* Phone: the table scrolls sideways, so the quote keeps a readable width
+   instead of squeezing into a tall, thin column. */
+@media (max-width: 767px) {
+  .reasonCell {
+    min-width: 300px;
+  }
+
+  .rankCol {
+    width: 56px;
+  }
 }

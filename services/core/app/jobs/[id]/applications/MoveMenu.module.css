@@ -9,7 +9,7 @@
   height: var(--btn-h-sm);
   padding: 0 8px;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 550;
   color: var(--text-secondary);
   background: var(--surface);
@@ -52,10 +52,8 @@
 .label {
   margin: 0;
   padding: 6px 8px 4px;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 650;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 
@@ -64,10 +62,10 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  height: 30px;
+  height: 36px;
   padding: 0 8px;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   text-align: left;
   color: var(--text-secondary);
@@ -96,8 +94,8 @@
 }
 
 .dot {
-  width: 5px;
-  height: 5px;
+  width: 7px;
+  height: 7px;
   flex: none;
   border-radius: var(--radius-pill);
 }

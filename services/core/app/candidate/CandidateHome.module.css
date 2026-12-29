@@ -5,7 +5,7 @@
   width: 100%;
   max-width: 520px;
   min-width: 0;
-  padding: 32px;
+  padding: 36px;
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   background: var(--surface);
@@ -27,9 +27,10 @@
 .title {
   overflow: hidden;
   color: var(--text);
-  font-size: 24px;
+  font-size: 32px;
   font-weight: 650;
-  letter-spacing: -0.03em;
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-display);
   line-height: 1.15;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -39,14 +40,14 @@
   overflow: hidden;
   margin-top: 4px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .body {
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.55;
 }
 
@@ -61,17 +62,18 @@
   align-items: center;
   justify-content: center;
   height: var(--btn-h);
-  padding: 0 12px;
+  padding: 0 18px;
   border-radius: var(--radius-md);
   background: var(--primary);
   color: var(--on-primary);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 550;
   text-decoration: none;
 }
 
 .jobsLink:hover {
   background: var(--primary-hover);
+  text-decoration: none;
 }
 
 .jobsLink:focus-visible {

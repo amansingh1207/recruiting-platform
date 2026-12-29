@@ -1,7 +1,7 @@
 .page {
   display: flex;
   flex-direction: column;
-  max-width: 1120px;
+  max-width: 1240px;
 }
 
 /* Design system §7.3: the toolbar sits 16px above the content it filters. */

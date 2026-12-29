@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { ApiError, apiJson } from "../_lib/api";
 import { safeNextPath, storeSession } from "../_lib/session";
+import { AuthAside } from "./AuthAside";
 import { Alert } from "./Feedback";
 import { Button } from "./Button";
 import { Field } from "./Field";
-import { Icon } from "./icons";
 import styles from "./SignInCard.module.css";
 
 interface FieldErrors {
@@ -109,6 +110,11 @@ export function SignInCard() {
 
   return (
     <div className={styles.card}>
+      <AuthAside
+        label="About Recruiting"
+        headline="Every applicant, one step closer."
+        sentence="Open a job, see who applied, and move each person from first look to hired, with your notes beside them."
+      />
       <form
         className={styles.form}
         method="post"
@@ -116,24 +122,16 @@ export function SignInCard() {
         onSubmit={handleSubmit}
         aria-busy={submitting || undefined}
       >
-        <div className={styles.brand}>
-          <span className={styles.mark} aria-hidden="true">
-            R
-          </span>
-          <span className={styles.wordmark}>Recruiting</span>
-        </div>
-
         <div className={styles.intro}>
-          <h1 className={styles.title}>Sign in</h1>
+          <h1 className={styles.title}>Welcome back</h1>
           <p className={styles.subtitle}>
-            Use your work email and password to open your workspace.
+            Sign in with your work email to open your hiring workspace.
           </p>
         </div>
 
         <div className={styles.fields}>
           <Field
             label="Email"
-            hint="Required"
             type="email"
             name="email"
             value={email}
@@ -148,7 +146,6 @@ export function SignInCard() {
           />
           <Field
             label="Password"
-            hint="Required"
             type="password"
             name="password"
             value={password}
@@ -168,33 +165,15 @@ export function SignInCard() {
         <Button type="submit" variant="primary" loading={submitting} className={styles.submit}>
           Sign in
         </Button>
+
+        <p className={styles.switch}>
+          Looking for a job?{" "}
+          <Link className={styles.link} href="/candidate/jobs">
+            See open jobs
+          </Link>
+        </p>
       </form>
 
-      <aside className={styles.aside} aria-label="About Recruiting">
-        <div className={styles.grid} aria-hidden="true" />
-        <div className={styles.asideBody}>
-          <p className={styles.product}>Recruiting</p>
-          <p className={styles.headline}>Your hiring day in one workspace.</p>
-          <p className={styles.sentence}>
-            Sign in once to review open jobs, search candidates, move applications through every
-            stage, and keep each conversation in the notes.
-          </p>
-          <ul className={styles.capabilities}>
-            <li>
-              <Icon name="check" size={14} className={styles.check} />
-              Jobs, candidates and applications in one place
-            </li>
-            <li>
-              <Icon name="check" size={14} className={styles.check} />
-              Every application grouped by stage
-            </li>
-            <li>
-              <Icon name="check" size={14} className={styles.check} />
-              Notes attached to each application
-            </li>
-          </ul>
-        </div>
-      </aside>
     </div>
   );
 }

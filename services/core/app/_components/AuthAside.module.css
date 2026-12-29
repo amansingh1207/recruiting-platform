@@ -1,0 +1,134 @@
+.aside {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  padding: 40px 0 0 48px;
+  background: var(--rail);
+  color: var(--rail-text);
+}
+
+.copy {
+  margin: auto 0;
+  padding: 40px 48px 40px 0;
+}
+
+.headline {
+  max-width: 13ch;
+  font-family: var(--font-display);
+  font-size: clamp(40px, 4.6vw, 68px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.sentence {
+  max-width: 44ch;
+  margin-top: 20px;
+  color: var(--rail-secondary);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* Five steps that rise to the right and run off the bottom edge. The last one,
+   Hired, is the only one in the accent colour. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+  height: clamp(150px, 30vh, 280px);
+  padding-right: 48px;
+}
+
+.step {
+  padding: 12px 6px 0 12px;
+  overflow: hidden;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--rail-border);
+  color: var(--rail-text);
+  font-size: 13px;
+  font-weight: 600;
+  transform-origin: bottom;
+  animation: rise 520ms var(--ease) backwards;
+}
+
+.step:nth-child(1) {
+  height: 28%;
+}
+
+.step:nth-child(2) {
+  height: 44%;
+  background: color-mix(in srgb, var(--primary) 45%, var(--rail-border));
+  animation-delay: 60ms;
+}
+
+.step:nth-child(3) {
+  height: 61%;
+  background: var(--primary);
+  animation-delay: 120ms;
+}
+
+.step:nth-child(4) {
+  height: 79%;
+  background: color-mix(in srgb, var(--primary) 82%, var(--on-primary));
+  animation-delay: 180ms;
+}
+
+.step:nth-child(5) {
+  height: 100%;
+  background: var(--accent);
+  color: var(--on-accent);
+  animation-delay: 240ms;
+}
+
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (max-width: 1099px) {
+  .aside {
+    padding-left: 32px;
+  }
+
+  .copy,
+  .steps {
+    padding-right: 32px;
+  }
+
+  .step {
+    padding-left: 8px;
+    font-size: 12px;
+  }
+}
+
+/* Phone: a short band above the form keeps the brand and drops the rest. */
+@media (max-width: 767px) {
+  .aside {
+    padding: 20px 20px 0;
+  }
+
+  .copy {
+    display: none;
+  }
+
+  .steps {
+    height: 72px;
+    margin-top: 12px;
+    padding-right: 0;
+    font-size: 0;
+  }
+
+  .step {
+    font-size: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step {
+    animation: none;
+  }
+}

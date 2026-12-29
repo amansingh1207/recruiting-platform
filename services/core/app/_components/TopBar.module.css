@@ -7,8 +7,8 @@
   align-items: center;
   gap: 12px;
   height: var(--topbar-h);
-  padding: 0 24px;
-  background: var(--surface);
+  padding: 0 32px;
+  background: var(--canvas);
   border-bottom: 1px solid var(--border);
 }
 
@@ -33,7 +33,7 @@
   margin: 0;
   padding: 0;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 13px;
   list-style: none;
 }
 
@@ -60,7 +60,7 @@
 .crumbCurrent {
   overflow: hidden;
   color: var(--text);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 550;
   text-overflow: ellipsis;
   white-space: nowrap;

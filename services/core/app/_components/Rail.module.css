@@ -14,21 +14,22 @@
   flex: none;
   align-items: center;
   gap: 10px;
-  height: 54px;
-  padding: 0 12px;
+  height: 72px;
+  padding: 0 16px;
 }
 
 .mark {
   display: grid;
   flex: none;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-sm);
-  background: var(--primary);
-  color: var(--on-primary);
-  font-size: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 17px;
   font-weight: 700;
+  font-family: var(--font-display);
 }
 
 .workspaceText {
@@ -45,48 +46,47 @@
 .workspaceName {
   overflow: hidden;
   color: var(--rail-text);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-family: var(--font-display);
 }
 
 .workspaceCaption {
   color: var(--rail-muted);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .nav {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 14px 8px 8px;
+  padding: 12px 12px 8px;
 }
 
 .sectionLabel {
-  padding: 0 8px 8px;
+  padding: 0 12px 8px;
   color: var(--rail-muted);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 .list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 34px;
-  padding: 0 10px;
-  border-radius: var(--radius-sm);
+  gap: 12px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
   color: var(--rail-secondary);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   text-decoration: none;
 }
@@ -118,9 +118,9 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 8px;
-  height: 50px;
-  padding: 0 10px;
+  gap: 10px;
+  height: 68px;
+  padding: 0 16px;
   border-top: 1px solid var(--rail-border);
 }
 
@@ -134,7 +134,7 @@
 .email {
   overflow: hidden;
   color: var(--rail-text);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -142,7 +142,7 @@
 
 .role {
   color: var(--rail-muted);
-  font-size: 10.5px;
+  font-size: 12px;
   text-transform: capitalize;
 }
 

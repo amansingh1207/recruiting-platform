@@ -1,161 +1,88 @@
+/* Shared by the recruiter and candidate sign-in pages: a coloured aside and the
+   form, each filling its half of the screen. */
 .card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 420px;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   width: 100%;
-  max-width: 980px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  background: var(--surface);
-  box-shadow: var(--shadow-modal);
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .form {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 24px;
+  gap: 28px;
+  width: 100%;
+  max-width: 460px;
   min-width: 0;
-  padding: 40px;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.mark {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-md);
-  background: var(--primary);
-  color: var(--on-primary);
-  font-size: 13px;
-  font-weight: 650;
-}
-
-.wordmark {
-  font-size: 13px;
-  font-weight: 600;
+  margin: 0 auto;
+  padding: 40px 32px;
 }
 
 .intro {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .title {
-  font-size: 24px;
-  line-height: 1.15;
-  font-weight: 650;
-  letter-spacing: -0.03em;
   color: var(--text);
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.1;
 }
 
 .subtitle {
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--text-muted);
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.55;
 }
 
 .fields {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 .submit {
   width: 100%;
+  height: 48px;
+  font-size: 15px;
 }
 
-.aside {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 480px;
-  overflow: hidden;
-  padding: 32px;
-  background:
-    radial-gradient(460px 340px at 100% 0%, rgba(94, 106, 210, 0.32), transparent 70%),
-    linear-gradient(180deg, #121318, #0c0d10);
+.switch {
+  color: var(--text-secondary);
+  font-size: 14px;
 }
 
-.grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 36px 36px;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 78%);
-  mask-image: linear-gradient(180deg, #000 0%, transparent 78%);
-  pointer-events: none;
+.link {
+  color: var(--primary-soft-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.asideBody {
-  position: relative;
-  z-index: 1;
-}
-
-.product {
-  color: var(--rail-muted);
-  font-size: 10.5px;
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.headline {
-  margin-top: 20px;
-  color: var(--rail-text);
-  font-size: 27px;
-  line-height: 1.12;
-  font-weight: 650;
-  letter-spacing: -0.035em;
-}
-
-.sentence {
-  margin-top: 12px;
-  color: var(--rail-secondary);
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-.capabilities {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 24px;
-  color: var(--rail-secondary);
-  font-size: 12px;
-  line-height: 1.45;
-}
-
-.capabilities li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.check {
-  color: var(--rail-focus);
+.link:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 3px var(--ring);
 }
 
 @media (max-width: 767px) {
   .card {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
   }
 
   .form {
-    padding: 24px;
+    justify-content: flex-start;
+    padding: 32px 20px;
   }
 
-  .aside {
-    display: none;
+  .title {
+    font-size: 32px;
   }
 }

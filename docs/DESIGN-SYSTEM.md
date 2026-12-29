@@ -4,7 +4,7 @@ This document is the visual and interaction contract for the frontend. It covers
 required flows: sign in, open jobs, candidate search, applications by stage, move stage, and
 application detail with notes. If a page disagrees with this document, the page is wrong.
 
-The reference mockup is the visual reference: a light canvas, an indigo accent, one dark
+The reference mockup is the visual reference: a light canvas, a mulberry accent with marigold highlights, one dark
 navigation rail, tinted stage headers and dense tables. This document turns that mockup into
 tokens and component rules. Where the mockup shows something the product cannot honestly support,
 section 15 says what changes.
@@ -14,7 +14,7 @@ section 15 says what changes.
 ### In scope
 
 - One light theme for the recruiter app.
-- A fixed application shell: 236px dark rail, 56px top bar, scrolling content area.
+- A fixed application shell: 248px dark rail, 60px top bar, scrolling content area.
 - Tokens for colour, typography, shape, spacing, shadow and border.
 - The primitives every page composes: buttons, fields, tables, badges, panels, board, menu,
   notes, and the loading, empty, error and validation states.
@@ -37,13 +37,13 @@ shipped UI.
 
 ## 2. Principles
 
-1. **The data is the interface.** Chrome recedes: one accent, one dark surface, thin borders.
+1. **The data is the interface.** Chrome recedes: one action colour, one dark surface, thin borders.
    If a decoration does not help a recruiter decide, it is removed.
-2. **One dark surface.** The navigation rail is the only dark element. Data is always on white.
-   This keeps the screen readable and makes the rail read as navigation, not content.
+2. **One dark colour.** Aubergine (`--rail`) carries the brand: the navigation rail, the sign-in
+   aside and the open-jobs header. Data is always on white, never on aubergine.
 3. **Colour carries meaning.** Stage colours belong to stages. A colour that means "interview"
    never appears as decoration, and status is never communicated by colour alone.
-4. **Dense, not cramped.** 48px rows, 13px data and a 10.5px floor. Density comes from tight
+4. **Dense, not cramped.** 60px rows, 14px data and a 12px floor. Density comes from tight
    spacing and tabular numerals, not from shrinking text below legibility.
 5. **Honest UI.** No fabricated counts, history, people or claims. No control ships unless it
    does something. No empty button, no fake testimonial, no invented metric.
@@ -58,10 +58,10 @@ Tokens are CSS custom properties declared once on `:root` in `services/core/app/
 There is one theme; nothing overrides the block at runtime.
 
 - Names are semantic, not a raw palette: `--surface`, `--text-muted`, `--stage-interview`.
-  There is no `--indigo-500`. If a component needs a colour that has no token, the component is
+  There is no `--mulberry-500`. If a component needs a colour that has no token, the component is
   probably inventing a pattern; raise it in review instead of adding a hex value.
 - CSS Modules consume `var(--token)` only. The only permitted literal colours are inside SVG
-  icon artwork and the three gradients defined in §10.4 and §10.5.
+  icon artwork. The interface has no decorative gradients.
 - Changing a token value is a system change: it needs a review and a line in the changelog.
 - The complete copy-paste block is Appendix A. Sections 4 to 9 explain when to use each group.
 
@@ -74,38 +74,42 @@ tinted stage header is `--stage-pill-bg` (Appendix A). Both are defined values, 
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--canvas` | `#F7F8FA` | Page background behind cards |
+| `--canvas` | `#F7F3F5` | Page background behind cards |
 | `--surface` | `#FFFFFF` | Cards, tables, panels, top bar, fields |
-| `--surface-subtle` | `#F8F9FB` | Table header, row hover, secondary button hover |
-| `--surface-2` | `#F1F3F6` | Icon-button hover, board column, empty-state icon, closed badge |
-| `--surface-3` | `#E9EBEF` | Pressed neutral, skeleton base |
-| `--text` | `#121418` | Titles, primary cells, body |
-| `--text-secondary` | `#4E5563` | Table data, control labels, note bodies |
-| `--text-muted` | `#6B7280` | Metadata, captions, placeholders, table headers |
-| `--text-faint` | `#8E94A3` | Decorative icons, separators and disabled glyphs only |
+| `--surface-subtle` | `#FBF8F9` | Table header, row hover, secondary button hover |
+| `--surface-2` | `#F2ECEF` | Icon-button hover, board column, empty-state icon, closed badge |
+| `--surface-3` | `#E8DFE3` | Pressed neutral, skeleton base |
+| `--text` | `#25131F` | Titles, primary cells, body |
+| `--text-secondary` | `#574553` | Table data, control labels, note bodies |
+| `--text-muted` | `#705E6B` | Metadata, captions, placeholders, table headers |
+| `--text-faint` | `#9D8C97` | Decorative icons, separators and disabled glyphs only |
 
-`--text-faint` is 3.04:1 on white. It is never used for text a person must read: no labels, no
+`--text-faint` is 3.17:1 on white. It is never used for text a person must read: no labels, no
 values, no placeholders, no timestamps. It draws separators, chevrons and the magnifier glyph,
-which carry no meaning on their own. Input placeholders use `--text-muted` (4.83:1).
+which carry no meaning on their own. Input placeholders use `--text-muted` (6.00:1).
 
 ### 4.2 Brand
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--primary` | `#483FAD` | Primary button, checked controls, active tab underline |
-| `--primary-hover` | `#3B339A` | Primary button hover and active |
-| `--primary-soft` | `#EEECFB` | Avatar background, active menu item, selected chip |
-| `--primary-soft-text` | `#3B339A` | Indigo text on white or on the tint, links |
+| `--primary` | `#7B2A5A` | Primary button, checked controls |
+| `--primary-hover` | `#621F47` | Primary button hover and active |
+| `--primary-soft` | `#F8E8F0` | Avatar background, active menu item, selected chip |
+| `--primary-soft-text` | `#6B2450` | Mulberry text on white or on the tint, links |
+| `--accent` | `#F8B64C` | Marigold: the workspace mark, the Hired step, "Create account" on aubergine |
+| `--accent-soft` | `#FFDCA3` | Marigold button hover, link hover on aubergine |
+| `--on-accent` | `#2F1629` | Text on `--accent` |
 | `--on-primary` | `#FFFFFF` | Text and icons on `--primary` |
-| `--ring` | `rgba(72, 63, 173, .24)` | Focus ring, 3px |
-| `--ring-soft` | `rgba(72, 63, 173, .10)` | Composer focus halo |
+| `--ring` | `rgba(123, 42, 90, 0.26)` | Focus ring, 3px |
+| `--ring-soft` | `rgba(123, 42, 90, 0.12)` | Composer focus halo |
 
 Rules:
 
 - At most one primary action per view. Sign in has "Sign in"; the detail page has "Add note".
-  Jobs and the pipeline have none: on jobs the job title is the row link into the board, and on
-  the pipeline Move is a per-card secondary control. A view with no primary action is normal.
-- Indigo is never a status colour. Success and danger have their own pairs; the six stages have
+  Jobs has none: the job title is the row link into the board, and on
+  the pipeline it is "Top applicants", because deciding whom to call first is
+  the point of the board; Move stays a per-card secondary control. A view with no primary action is normal.
+- Mulberry and marigold are never status colours. Success and danger have their own pairs; the six stages have
   theirs (§4.5).
 - Links inside body copy use `--primary-soft-text` and are always underlined. Links in tables use
   the same colour without an underline at rest and underline on hover, because the row context
@@ -115,15 +119,15 @@ Rules:
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--rail` | `#101113` | Rail background |
-| `--rail-hover` | `#17181C` | Nav item hover, icon-button hover |
-| `--rail-border` | `#25272D` | Rail section dividers |
-| `--rail-text` | `#F4F5F7` | Workspace name, active nav label, user name |
-| `--rail-secondary` | `#A2A7B0` | Inactive nav labels |
-| `--rail-muted` | `#7C828D` | Plan label, role, support text (4.89:1 on rail) |
-| `--rail-active` | `rgba(72, 63, 173, .48)` | Active nav item background |
-| `--rail-active-text` | `#E9EBFF` | Active nav label and count |
-| `--rail-focus` | `#B9BEFF` | Focus ring inside the rail (10.68:1 on `--rail`) |
+| `--rail` | `#2F1629` | Rail background |
+| `--rail-hover` | `#3E2138` | Nav item hover, icon-button hover |
+| `--rail-border` | `#4B2C44` | Rail section dividers |
+| `--rail-text` | `#FCF5F8` | Workspace name, active nav label, user name |
+| `--rail-secondary` | `#D6C3CF` | Inactive nav labels |
+| `--rail-muted` | `#B39AA9` | Plan label, role, support text (6.40:1 on rail) |
+| `--rail-active` | `rgba(248, 182, 76, 0.16)` | Active nav item background |
+| `--rail-active-text` | `#FFDCA3` | Active nav label and count |
+| `--rail-focus` | `#F8B64C` | Focus ring inside the rail (9.30:1 on `--rail`) |
 
 The rail is navigation and identity only. No data, no stage colour, no count badges.
 
@@ -175,18 +179,18 @@ non-text graphics need 3:1.
 
 | Pair | Ratio | Result |
 | --- | --- | --- |
-| `--text` on `--surface` | 18.44:1 | AAA |
-| `--text` on `--canvas` | 17.35:1 | AAA |
-| `--text-secondary` on `--surface` | 7.49:1 | AAA |
-| `--text-secondary` on `--surface-2` | 6.74:1 | AAA |
-| `--text-muted` on `--surface` | 4.83:1 | AA |
-| `--text-muted` on `--canvas` | 4.55:1 | AA |
-| `--text-muted` on `--surface-subtle` | 4.59:1 | AA |
-| `--text-muted` on `--surface-2` | 4.35:1 | Fail for text, use secondary |
-| `--text-faint` on `--surface` | 3.04:1 | Decorative only |
-| White on `--primary` | 8.11:1 | AAA |
-| `--primary-soft-text` on `--primary-soft` | 8.48:1 | AAA |
-| `--primary-soft-text` on `--surface` | 9.88:1 | AAA |
+| `--text` on `--surface` | 17.62:1 | AAA |
+| `--text` on `--canvas` | 16.02:1 | AAA |
+| `--text-secondary` on `--surface` | 8.82:1 | AAA |
+| `--text-secondary` on `--surface-2` | 7.57:1 | AAA |
+| `--text-muted` on `--surface` | 6.00:1 | AA |
+| `--text-muted` on `--canvas` | 5.45:1 | AA |
+| `--text-muted` on `--surface-subtle` | 5.68:1 | AA |
+| `--text-muted` on `--surface-2` | 5.15:1 | AA |
+| `--text-faint` on `--surface` | 3.17:1 | Decorative only |
+| White on `--primary` | 9.05:1 | AAA |
+| `--primary-soft-text` on `--primary-soft` | 8.93:1 | AAA |
+| `--primary-soft-text` on `--surface` | 10.54:1 | AAA |
 | Success pair | 4.84:1 | AA |
 | Danger pair | 6.05:1 | AA |
 | Applied | 5.27:1 | AA |
@@ -195,15 +199,15 @@ non-text graphics need 3:1.
 | Offer | 4.84:1 | AA |
 | Hired | 5.21:1 | AA |
 | Rejected | 5.72:1 | AA |
-| `--rail-text` on `--rail` | 17.32:1 | AAA |
-| `--rail-secondary` on `--rail` | 7.82:1 | AAA |
-| `--rail-muted` on `--rail` | 4.89:1 | AA |
-| `--rail-active-text` on active nav | 11.47:1 | AAA |
+| `--rail-text` on `--rail` | 15.43:1 | AAA |
+| `--rail-secondary` on `--rail` | 9.91:1 | AAA |
+| `--rail-muted` on `--rail` | 6.40:1 | AA |
+| `--rail-active-text` on active nav | 8.91:1 | AAA |
 | White on `--danger` | 6.57:1 | AA |
 
 Two rules follow from the table:
 
-- `--text-muted` is not used on `--surface-2`. Board columns use `--text-secondary` for labels
+- Board columns use `--text-secondary` for labels
   and counts.
 - `--text-faint` never appears as text. It draws separators, chevrons and the magnifier glyph,
   which carry no meaning on their own.
@@ -214,17 +218,18 @@ Two rules follow from the table:
 - **Do** use `--canvas` for the page and `--surface` for the card, so the card edge is visible
   even before the border.
 - **Do** keep stage colours reserved, even in charts or illustrations.
-- **Do not** introduce gradients except the three from the mockup, defined in §10.4 and §10.5:
-  the sign-in aside, the sign-in canvas glow and the content glow.
-- **Do not** use pure black (`#000`) or pure grey text. The text token is slightly blue-black to
-  match Inter on white.
+- **Do not** introduce decorative gradients. The loading skeleton shimmer is the only one.
+- **Do not** use pure black (`#000`) or pure grey text. The text token is a near-black plum, so it
+  belongs with the rail.
 - **Do not** use a semantic colour for decoration. A red dot that is not an error is a bug.
 
 ## 5. Typography
 
 ### 5.1 Family
 
-Inter, loaded with `next/font/google` as a variable font and exposed as `--font-inter`, with a
+Two families. Inter sets all interface text and data. Bricolage Grotesque
+(`--font-display`, from `--font-bricolage`) sets the brand, page titles, panel titles and job
+titles on cards. Both are loaded with `next/font/google` as variable fonts, with a
 system fallback:
 
 ```css
@@ -232,25 +237,22 @@ system fallback:
   "Helvetica Neue", Arial, sans-serif;
 ```
 
-Inter is used for every glyph, including numbers. There is no second family, no monospace and no
-display face. Weights 400, 450, 500, 550, 600, 650 and 700 are available from the variable font;
+Never use the display face for body copy, controls or table data. There is no monospace. Weights 400, 450, 500, 550, 600, 650 and 700 are available from the variable font;
 weights below 450 look thin on light backgrounds at small sizes.
 
 ### 5.2 Scale
 
 | Role | Size / line | Weight | Tracking | Use |
 | --- | --- | --- | --- | --- |
-| Display | 27 / 1.12 | 650 | -0.035em | Sign-in aside headline only |
-| Title | 24 / 1.15 | 650 | -0.03em | Page `h1`, one per page |
-| Section | 13 / 1.3 | 650 | -0.005em | Panel headers, card group titles |
-| Body | 14 / 1.45 | 450 | 0 | App default, paragraphs |
-| Data | 13 / 1.4 | 450 | 0 | Table cells, controls, nav labels |
-| Small | 12 / 1.45 | 450 | 0 | Breadcrumbs, page meta lines, secondary data |
-| Caption | 11.5 / 1.45 | 450 | 0 | Metadata, helper text, emails, timestamps |
-| Micro | 10.5 / 1.2 | 650 | 0.05em, uppercase | Column headers, eyebrows, menu labels |
-| Badge | 10.5 / 1.2 | 600 | 0 | Badges, compact metadata |
+| Display | 40–68 / 1.02 | 700 | -0.035em | Sign-in and open-jobs headlines, display face |
+| Title | 32 / 1.15 | 650 | -0.025em | Page `h1`, one per page, display face |
+| Section | 18 / 1.3 | 650 | 0 | Panel headers, display face |
+| Body | 15 / 1.5 | 450 | 0 | App default, fields, page meta |
+| Data | 14 / 1.4 | 450 | 0 | Table cells, controls, nav labels |
+| Small | 13 / 1.45 | 450 | 0 | Breadcrumbs, metadata, helper text, column headers |
+| Micro | 12 / 1.2 | 600 | 0 | Badges, nav section label, menu label |
 
-10.5px is the floor. The mockup used 9–9.5px in a few places; those are retired. If content does
+12px is the floor. If content does
 not fit at the floor, shorten the content or drop a column, do not shrink the type.
 
 ### 5.3 Weight rules
@@ -273,8 +275,8 @@ not fit at the floor, shorten the content or drop a column, do not shrink the ty
 
 ### 5.5 Type rules
 
-- Sentence case for every label, button, heading and menu item. The only uppercase text is the
-  micro role (column headers, eyebrows, menu section labels).
+- Sentence case for every label, button, heading and menu item. Nothing is set in
+  uppercase except avatar initials.
 - Prose is capped at 72 characters per line. Table cells and metadata truncate with an ellipsis
   and expose the full value in `title`.
 - Actions are verbs: "Open board" (a row link), "Move stage", "Add note", "Try again".
@@ -285,17 +287,16 @@ not fit at the floor, shorten the content or drop a column, do not shrink the ty
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--radius-sm` | 6px | Popover item, pager button, stage header, icon tile |
-| `--radius-md` | 8px | Button, field, board card, job mark, toast, composer |
-| `--radius-lg` | 10px | Panel, table card, board column, popover |
-| `--radius-xl` | 14px | Sign-in card only |
+| `--radius-sm` | 8px | Popover item, pager button, stage header, icon tile |
+| `--radius-md` | 10px | Button, field, board card, job mark, toast, composer |
+| `--radius-lg` | 16px | Panel, table card, board column, popover |
+| `--radius-xl` | 20px | Candidate account card only |
 | `--radius-pill` | 999px | Badge, avatar, dot |
 
 Rules:
 
-- Nested surfaces step down one size: a 10px panel holds 8px cards; a 10px column holds 8px
-  cards; an 8px card holds 6px controls. Do not do arithmetic on padding; use the next step.
-- The mockup mixed 7px and 9px radii. They collapse to 8px and 10px; there are no one-off radii.
+- Nested surfaces step down one size: a 16px panel or board column holds 10px cards. Do not do arithmetic on padding; use the next step.
+- The mockup mixed 7px and 9px radii. They were retired; there are no one-off radii.
 - Pills are reserved for status and people. A rectangular button never becomes a pill.
 - Avatars and dots are circles at every size.
 
@@ -315,21 +316,21 @@ elements.
 
 | Metric | Value | Token |
 | --- | --- | --- |
-| Navigation rail | 236px wide, full height, fixed | `--rail-w` |
-| Collapsed rail (below 1120px) | 64px, icons only | `--rail-w-collapsed` |
-| Top bar | 56px high, sticky within the content column | `--topbar-h` |
-| Page padding | 24px top, 24px sides, 32px bottom (16px sides below 768px) | `--page-pad-y`, `--page-pad-x`, `--page-pad-bottom` |
-| Page header to content | 20px | — |
+| Navigation rail | 248px wide, full height, fixed | `--rail-w` |
+| Collapsed rail (below 1120px) | 72px, icons only | `--rail-w-collapsed` |
+| Top bar | 60px high, sticky within the content column | `--topbar-h` |
+| Page padding | 32px top, 32px sides, 48px bottom (16px sides below 768px) | `--page-pad-y`, `--page-pad-x`, `--page-pad-bottom` |
+| Page header to content | 28px | — |
 | Section gap | 16px | — |
-| Panel padding | 16px | `--panel-pad` |
-| Board card padding | 10px | — |
-| Detail column | Fluid main + 316px aside, 16px gap | `--aside-w` |
-| Board | Six equal columns, 10px gap; they share the content width at 1120px and up, keep a 220px minimum from 768 to 1119px, and stack below 768px | `--board-gap` |
-| Table row | 48px | `--row-h` |
-| Table header row | 36px | `--row-head-h` |
-| Table cell padding | 0 14px | — |
-| Field height | 36px | `--control-h` |
-| Button height | 32px (28px small) | `--btn-h`, `--btn-h-sm` |
+| Panel padding | 20px | `--panel-pad` |
+| Board card padding | 14px | — |
+| Detail column | Fluid main + 340px aside, 20px gap | `--aside-w` |
+| Board | Six equal columns, 12px gap; they share the content width at 1120px and up, keep a 220px minimum from 768 to 1119px, and stack below 768px | `--board-gap` |
+| Table row | 60px | `--row-h` |
+| Table header row | 44px | `--row-head-h` |
+| Table cell padding | 0 20px | — |
+| Field height | 44px | `--control-h` |
+| Button height | 40px (34px small) | `--btn-h`, `--btn-h-sm` |
 | Icon button | 32 × 32px | — |
 | Avatar sizes | 28px card, 32px table and shell, 52px detail | — |
 | Icon sizes | 16px standard, 14px in buttons, 12px in dense metadata | — |
@@ -339,10 +340,10 @@ in one component only. Everything else reads its token, so a layout change is on
 
 ### 7.3 Density rules
 
-- Table rows are 48px. An interactive table row never drops below 40px.
+- Table rows are 60px. An interactive table row never drops below 40px.
 - Cards in a board column stack with an 8px gap.
-- Table cells use 14px horizontal padding; panels use 16px; cards use 10px.
-- A toolbar is 32px high with 8px gaps. It sits 16px above the content it filters.
+- Table cells use 20px horizontal padding; panels use 20px; cards use 14px.
+- A toolbar sits 16px above the content it filters.
 - Empty space is allowed. A table with eight rows does not stretch to fill the viewport.
 
 ### 7.4 Breakpoints
@@ -351,7 +352,7 @@ in one component only. Everything else reads its token, so a layout change is on
 | --- | --- |
 | 1440px and up | Full shell; all six board columns fit |
 | 1120–1439px | Full rail; the six board columns share the content width and may go below 220px, so no stage is cut off |
-| 768–1119px | Rail collapses to 64px icon rail with tooltips; board columns keep a 220px minimum and the board scrolls horizontally |
+| 768–1119px | Rail collapses to 72px icon rail with tooltips; board columns keep a 220px minimum and the board scrolls horizontally |
 | Below 768px | Rail becomes an off-canvas drawer; tables scroll inside their card; board columns stack, one full-width stage under another; page actions wrap below the `h1`; page padding drops to 16px |
 
 The app targets 1280, 768 and 375 widths for QA. The pipeline board is the only screen that
@@ -376,10 +377,10 @@ toast never renders under a menu. Positioned elements that do not need a layer d
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--shadow-card` | `0 1px 2px rgba(16, 24, 40, .05)` | Panels, tables, board cards |
-| `--shadow-card-hover` | `0 2px 6px rgba(16, 24, 40, .07)` | Board card hover only |
-| `--shadow-pop` | `0 12px 32px rgba(16, 24, 40, .16)` | Move menu, toasts |
-| `--shadow-modal` | `0 24px 64px rgba(16, 24, 40, .13)` | Sign-in card only |
+| `--shadow-card` | `0 1px 2px rgba(47, 22, 41, 0.05)` | Panels, tables, board cards |
+| `--shadow-card-hover` | `0 8px 20px -10px rgba(47, 22, 41, 0.28)` | Board card hover only |
+| `--shadow-pop` | `0 16px 40px -8px rgba(47, 22, 41, 0.28)` | Move menu, toasts |
+| `--shadow-modal` | `0 24px 64px -16px rgba(47, 22, 41, 0.22)` | Candidate account card only |
 
 Rules:
 
@@ -395,18 +396,17 @@ Rules:
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--border` | `#E3E5EA` | Cards, panels, tables, board columns |
-| `--border-strong` | `#D2D6DE` | Inputs, secondary buttons |
-| `--border-subtle` | `#EFF1F4` | Row dividers, section rules inside a panel |
-| `--border-hover` | `#CDD2DA` | Interactive card and button hover |
-| `--border-dashed` | `#CBD1DA` | Empty column, empty drop zone |
-| `--avatar-ring` | `rgba(16, 24, 40, .06)` | Avatar edge against white |
+| `--border` | `#E8DFE3` | Cards, panels, tables, board columns |
+| `--border-strong` | `#D3C5CC` | Inputs, secondary buttons |
+| `--border-subtle` | `#F2ECEF` | Row dividers, section rules inside a panel |
+| `--border-hover` | `#BBA8B2` | Interactive card and button hover |
+| `--border-dashed` | `#CFC0C8` | Empty column, empty drop zone |
+| `--avatar-ring` | `rgba(47, 22, 41, 0.08)` | Avatar edge against white |
 | `--danger-border` | `#FECDCA` | Error container |
 
 Rules:
 
 - Default borders are 1px solid. There are no 2px card borders.
-- The only 2px border is the active tab underline, drawn with `border-bottom` in `--primary`.
 - Dividers inside a card use `--border-subtle`; the card's outer edge uses `--border`. Do not use
   the same weight for both, or the card looks like a grid.
 - Adjacent elements share one divider. A table row uses `border-bottom` only; the last row drops
@@ -420,10 +420,10 @@ Rules:
 
 ```text
 ┌──────────────┬──────────────────────────────────────────────────────────────┐
-│              │  Top bar 56px: breadcrumb · (page actions) · user            │
-│  Rail 236px  ├──────────────────────────────────────────────────────────────┤
+│              │  Top bar 60px: breadcrumb · (page actions) · user            │
+│  Rail 248px  ├──────────────────────────────────────────────────────────────┤
 │              │                                                              │
-│  workspace   │  Page 24px padding                                           │
+│  workspace   │  Page 32px padding                                           │
 │  nav         │  eyebrow / h1 / meta                         page actions     │
 │  ...         │                                                              │
 │              │  content: table, board, detail grid                          │
@@ -433,49 +433,47 @@ Rules:
 
 ### 10.1 Rail
 
-- 236px wide, `--rail` background, 1px `--rail-border` right edge.
-- Workspace header: 54px high, 12px padding, a 30px indigo mark with the workspace initial, the
-  workspace label at 13/600 and a "Recruiting workspace" caption at 10.5px `--rail-muted`. No
+- 248px wide, `--rail` background, 1px `--rail-border` right edge.
+- Workspace header: 72px high, 16px padding, a 36px marigold mark with the workspace initial, the
+  workspace label at 17/650 in the display face and a "Recruiting workspace" caption at 12px `--rail-muted`. No
   chevron and no switcher: signing in selects one company.
-- Section label: "Workspace", 10.5px uppercase at `--rail-muted`, 14px above the first item.
+- Section label: "Workspace", 12px at `--rail-muted`, above the first item.
 - Nav items are exactly **Jobs** and **Candidates**. There is no Interviews, Applications,
   Settings or Help item until those pages exist. No count pills: the API has no totals.
-- Nav item: 34px high, 6px radius, 10px horizontal padding, 8px icon-to-label gap, 13px label.
+- Nav item: 42px high, 10px radius, 12px horizontal padding and icon-to-label gap, 14px label.
   Hover uses `--rail-hover`; active uses `--rail-active` with `--rail-active-text`.
-- Footer: 50px, 32px avatar with the generic person icon, the signed-in email at 12/600
-  (truncated) and the role at 10.5px, sign-out icon button on the right. The API has no display
+- Footer: 68px, 32px avatar with the generic person icon, the signed-in email at 13/600
+  (truncated) and the role at 12px, sign-out icon button on the right. The API has no display
   name; do not invent one.
 
 ### 10.2 Top bar
 
-- 56px, white, 1px `--border` bottom, 24px horizontal padding.
-- Left: breadcrumb, 12px, muted separators, final crumb at 13/550 in `--text`.
+- 60px, `--canvas`, 1px `--border` bottom, 32px horizontal padding.
+- Left: breadcrumb, 13px, muted separators, final crumb at 14/550 in `--text`.
 - Right: page-level actions only. Identity and sign out live in the rail footer; there is no
   avatar, search, bell or help button in the top bar.
 - The top bar never repeats the page title. The page owns its `h1`.
 
 ### 10.3 Page header
 
-- Eyebrow (optional): 10.5px uppercase with a 5px status dot.
-- `h1`: 24/650, 6px below the eyebrow.
-- Meta line: 12px `--text-muted`, items separated by a 3px dot.
+- Eyebrow (optional): 12px with a 5px status dot.
+- `h1`: 32/650 in the display face, 6px below the eyebrow.
+- Meta line: 15px `--text-secondary`, items separated by a 3px dot.
 - Actions: right-aligned, 8px gap, one primary at most.
-- 20px below the header comes the tabs row or the toolbar.
+- 28px below the header comes the tabs row or the toolbar.
 
 ### 10.4 Sign in
 
-- Full-viewport `--canvas` with its own glow:
-  `radial-gradient(800px 400px at 50% -10%, rgba(72, 63, 173, .06), transparent 70%)`.
-- One card, 980px maximum width: form column `1fr`, aside 420px, 14px radius,
-  `--shadow-modal`. Below 768px the aside is hidden and the card takes the full width minus 16px
-  margins.
-- Form padding 40px (24px below 768px). Aside padding 32px. The aside background is
-  `radial-gradient(460px 340px at 100% 0%, rgba(94, 106, 210, .32), transparent 70%),
-  linear-gradient(180deg, #121318, #0C0D10)`, with a 36px grid of 1px
-  `rgba(255, 255, 255, .035)` lines masked to fade out by 78%. No fake testimonials (section 15):
-  the aside carries the product name, one sentence about the six flows and three factual
-  capability lines. No invented customer quote, logo or compliance badge.
-- The card is the only place a 14px radius and `--shadow-modal` appear.
+- Recruiter and candidate sign-in share one full-viewport split: `AuthAside` on the left and the
+  form on `--surface` on the right, 1.1fr to 1fr. The form is at most 460px wide.
+- The aside is `--rail` with the brand, one display headline, one sentence, and the hiring steps:
+  Applied, Screening, Interview, Offer and Hired as five rising blocks. They use brand tints, not
+  stage colours, and only Hired is marigold. The labels are the real stages and the blocks carry
+  no numbers, because they are not a chart.
+- Below 768px the aside becomes a short band above the form with the brand and unlabelled steps.
+- The steps rise once on load. With reduced motion they are simply there.
+- No fake testimonials (section 15), invented customer quotes, logos or compliance badges.
+- The recruiter page links to open jobs, so a candidate who lands there has a way on.
 
 ### 10.5 Scrolling
 
@@ -485,9 +483,7 @@ Rules:
   scroll.
 - The board scrolls horizontally from 768 to 1119px; below 768px its columns stack. Vertical page
   scroll stays with the page.
-- The content column carries the mockup glow:
-  `radial-gradient(900px 300px at 70% -10%, rgba(72, 63, 173, .05), transparent 70%)` over
-  `--canvas`. It is the only decorative background in the signed-in shell.
+- The content column is flat `--canvas`, with no glow.
 
 ## 11. Components
 
@@ -510,10 +506,10 @@ Page components compose primitives. They do not re-implement a button, a badge o
 
 | Property | Medium | Small |
 | --- | --- | --- |
-| Height | 32px | 28px |
+| Height | 40px | 34px |
 | Padding | 0 12px | 0 10px |
 | Radius | 8px | 8px |
-| Font | 13/550 | 12/550 |
+| Font | 14/600 | 13/600 |
 | Gap | 6px | 6px |
 | Icon | 14px | 12px |
 
@@ -535,18 +531,18 @@ confirmation; buttons never sit inside table rows (use a row link and a toolbar 
 
 **Field**
 
-- Label above the control: 11.5/600 `--text-secondary`, 6px gap.
-- Control: 36px high, 8px radius, `--border-strong`, white, 0 12px padding, 13px text.
+- Label above the control: 14/600 `--text-secondary`, 8px gap.
+- Control: 44px high, 10px radius, `--border-strong`, white, 0 14px padding, 15px text.
 - Placeholder: `--text-muted`. Placeholders are examples, never labels.
-- Helper text: 11.5 `--text-muted`, 4px below.
+- Helper text: 13 `--text-muted`, 4px below.
 - Focus: border `--primary` plus `0 0 0 3px var(--ring)`.
-- Error: border `--danger-strong` plus `0 0 0 3px var(--danger-ring)`, message 11.5
+- Error: border `--danger-strong` plus `0 0 0 3px var(--danger-ring)`, message 13
   `--danger` with a 12px icon, `aria-invalid="true"` and `aria-describedby`.
 - Disabled: `--surface-2` fill, `--text-muted`, no hover.
 
 **Search field**
 
-- 36px high, magnifier icon 14px `--text-faint`, 8px gap, placeholder `--text-muted`.
+- 44px high, magnifier icon 14px `--text-faint`, 8px gap, placeholder `--text-muted`.
 - Width 240px by default, 380px on the candidates page.
 - A clear button (20px glyph in a 28px target, `aria-label="Clear search"`) appears only when the
   field has a value.
@@ -555,7 +551,7 @@ confirmation; buttons never sit inside table rows (use a row link and a toolbar 
 
 **Textarea**
 
-- Minimum 88px high, 10px 12px padding, 8px radius, 13/1.5.
+- Minimum 88px high, 12px 14px padding, 10px radius, 15/1.5.
 - Resizes vertically only.
 - Used by the note composer, which sits in a bordered container with a footer.
 
@@ -565,21 +561,21 @@ confirmation; buttons never sit inside table rows (use a row link and a toolbar 
 
 **Tabs**
 
-- Container: 1px `--border` bottom, 2px gap between tabs.
-- Tab: 38px high, 0 12px padding, 13/550 `--text-muted`.
-- Active: `--text`, 2px `--primary` bottom border pulled down 1px.
+- Tabs are a segmented control: a `--surface-3` track with 4px padding. Each tab is 34px high,
+  0 16px padding, 14/600 `--text-secondary`.
+- Active: `--text` on a `--surface` tile with `--shadow-card`.
 - Hover: text darkens to `--text`, no underline.
 - Tabs filter a list: they are buttons with `aria-pressed`, not ARIA tabs. No counts in the tab
   labels; the API returns no totals, so a tab count would be a lie.
 
 **Breadcrumb** — 12px, separators `--text-faint`, links hover to `--text`, final crumb is
-`--text` at 13/550. One line, truncating the middle crumb first.
+`--text` at 14/550. One line, truncating the middle crumb first.
 
 ### 11.5 Badges and avatars
 
 **Badge**
 
-- 22px high, 0 8px padding, pill, 10.5/600, 5px dot, 6px gap.
+- 26px high, 0 10px padding, pill, 12/600, 6px dot, 6px gap.
 - Variants: six stages, open (`--success` pair), closed (`--surface-2` background with
   `--text-secondary` text). There is no separate semantic badge; those are all the states the API
   has.
@@ -601,22 +597,22 @@ issue, they get a spec then.
 ### 11.6 Tables
 
 - Wrapper: white, 1px `--border`, 10px radius, `--shadow-card`, `overflow: hidden`.
-- Header: 36px, `--surface-subtle`, 10.5/650 uppercase 0.05em `--text-muted`, 0 14px padding,
+- Header: 44px, `--surface-subtle`, 13/600 `--text-muted`, 0 20px padding,
   1px `--border` bottom.
 - Row: 48px, 13px `--text-secondary`, 0 14px padding, 1px `--border-subtle` bottom, last row none.
 - Row hover: `--surface-subtle`, 120ms.
-- Primary cell: 13/550 `--text` with an optional 11.5px `--text-muted` second line.
-- Numeric cells: tabular numerals, left-aligned, `--text` at 13/500.
+- Primary cell: 15/600 `--text` with an optional 13px `--text-muted` second line.
+- Numeric cells: tabular numerals, left-aligned, `--text` at 14/500.
 - Clickable rows: the primary cell contains a real link. The row's click handler is a
   convenience for pointer users; keyboard users tab to the link. `cursor: pointer` only when the
   whole row navigates.
 - No zebra stripes, no vertical borders, no row checkboxes, no sort icons until sorting exists.
 - Empty table body renders the empty state inside the wrapper, not a blank card.
-- Footer: 44px, 1px `--border-subtle` top, 11.5px `--text-muted`, pager on the right.
+- Footer: 56px, 1px `--border-subtle` top, 13px `--text-muted`, pager on the right.
 
 **Pager**
 
-- Buttons 28 × 28px minimum, 6px radius, 1px `--border`, 11.5/550.
+- Buttons 34 × 34px, 8px radius, 1px `--border`, 13/550.
 - Previous and next with a range label: "Showing 51–100". Numbered pages are added only when the
   API returns a total; until then the UI never guesses a page count.
 - Disabled at the bounds, 40% opacity, `aria-disabled`, no hover.
@@ -628,13 +624,13 @@ issue, they get a spec then.
   keeps a 220px minimum and the board scrolls horizontally; below 768px the columns stack.
 - Column: `--surface-2`, 1px `--border`, 10px radius, 8px padding, minimum height 420px (none when
   stacked below 768px, so an empty stage does not push the next one off screen).
-- Column header: 30px tinted pill, 6px radius, 5px stage dot, 11.5/650 stage colour, count pill
+- Column header: 38px tinted bar, 10px radius, 7px stage dot, 14/650 stage colour, count pill
   on the right. No add-candidate button: the flow does not create applications.
 - Card: white, 1px `--border`, 8px radius, 10px padding, `--shadow-card`.
-  - Top row: 28px avatar, name 13/600 that wraps to two lines, then truncates, email 11.5
+  - Top row: 28px avatar, name 15/600 that wraps to two lines, then truncates, email 13
     `--text-muted`, truncated. On a card narrower than 150px the avatar is hidden so the name keeps
     the width.
-  - Footer: 11.5px metadata ("Updated 2h ago") and a 28px Move button on the right when it fits;
+  - Footer: 13px metadata ("Updated 2h ago") and a 34px Move button on the right when it fits;
     on narrow columns it wraps below the time.
   - No drag handle. Dragging is not implemented, so the grip is not drawn.
   - Hover: `--border-hover` and `--shadow-card-hover`. The whole card opens the detail page; Move
@@ -652,8 +648,8 @@ issue, they get a spec then.
 ### 11.8 Move menu
 
 - 200px wide, white, 1px `--border-strong`, 10px radius, `--shadow-pop`, 6px padding.
-- Label: "Move to stage", 10.5/650 uppercase `--text-muted`.
-- Item: 30px high, 6px radius, 13/500 `--text-secondary`, 5px stage dot, 8px gap.
+- Label: "Move to stage", 12/650 `--text-muted`.
+- Item: 36px high, 8px radius, 14/500 `--text-secondary`, 7px stage dot, 8px gap.
 - Current stage: `--primary-soft` background, `--primary-soft-text`, check icon on the right.
 - Separator before Hired and Rejected: 1px `--border-subtle`, 4px margin.
 - Open with the Move button (`aria-haspopup="menu"`, `aria-expanded`). One menu open at a time.
@@ -666,19 +662,19 @@ issue, they get a spec then.
 ### 11.9 Panels and detail layout
 
 - Panel: white, 1px `--border`, 10px radius, `--shadow-card`.
-- Header: 44px, 12px 16px padding, 13/650 title, optional 11.5px muted meta on the right.
+- Header: 56px, 14px 20px padding, 18/650 display title, optional 13px muted meta on the right.
 - Body: 16px padding. Sections inside a panel are separated by 1px `--border-subtle`, not by
   extra cards.
 - Detail grid: fluid main column and a 316px aside, 16px gap, aligned to the top.
-- Facts: two-column grid, 14px 20px gaps. Label 10.5/650 uppercase `--text-muted`, value
-  13/550 `--text`.
+- Facts: two-column grid, 20px gaps. Label 12/650 `--text-muted`, value
+  14/550 `--text`.
 - FactsPanel, in order: job title, current stage, applied date, last updated. The candidate name,
   email and 52px avatar are the page header, not a fact row.
 - The detail page uses the same 24px page padding and a 56px header row with the 52px avatar.
 
 ### 11.10 Notes
 
-- Newest first. Each note is the body 13/1.55 `--text-secondary` with the relative time 11.5
+- Newest first. Each note is the body 14/1.55 `--text-secondary` with the relative time 13
   `--text-muted` on the line above. No author name, avatar or role chip: the response carries
   `author_id` and nothing joins it to an email, so the UI does not guess who wrote it.
 - Notes are separated by 1px `--border-subtle`; the first note has no top border.
@@ -711,7 +707,7 @@ issue, they get a spec then.
 **Error**
 
 - Inline container: `--danger-bg`, 1px `--danger-border`, 10px radius, 14px padding, 20px icon.
-- Title 13/600 in `--danger`, body 12/1.5 in `--danger`, one secondary "Try again" button.
+- Title 14/600 in `--danger`, body 13/1.5 in `--danger`, one secondary "Try again" button.
 - Local to the data that failed; the rest of the page stays usable. Never a full-page takeover.
 - Network and server errors use this pattern. A 401 is different: it clears the token and
   redirects to sign in with a return path.
@@ -798,7 +794,7 @@ for everyone.
 
 - **Focus.** A 3px `--ring` plus a primary border on every interactive element, applied with
   `:focus-visible`. `outline: none` without a replacement is a defect. The rail uses
-  `--rail-focus` because indigo on `--rail` is too dim.
+  `--rail-focus` because mulberry on `--rail` is too dim.
 - **Keyboard.** Every action reachable by Tab in visual order. The move menu is operable with
   Enter, Space, arrows and Escape. A skip link jumps to the main region.
 - **Landmarks and headings.** Signed-in pages have one `header`, one `nav` and one `main`;
@@ -810,7 +806,7 @@ for everyone.
 - **Status messages.** Toasts are live regions. Errors are announced once, not on every render.
 - **Colour.** Status always has a text label; stage always has a name; charts are not the only
   source of a number.
-- **Targets.** 24 × 24px minimum (WCAG 2.2 AA), 28px for dense controls, 32px by default.
+- **Targets.** 24 × 24px minimum (WCAG 2.2 AA), 34px for dense controls, 40px by default.
 - **Zoom.** At 200% and at 768px, content reflows without horizontal scrolling except the board
   and tables inside their cards.
 - **Motion.** Reduced motion is honoured everywhere.
@@ -915,7 +911,7 @@ no work.
 
 ```text
 services/core/app/
-  layout.tsx              root layout, Inter, metadata
+  layout.tsx              root layout, fonts, metadata
   globals.css             tokens, reset, base type, focus, scrollbars
   page.tsx                redirect to /jobs
   _components/            primitives and shell (#63)
@@ -953,11 +949,16 @@ services/core/app/
 ### 16.3 Typography setup
 
 ```tsx
-import { Inter } from "next/font/google";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-bricolage",
+  display: "swap",
+});
 ```
 
-`<html lang="en" className={inter.variable}>` and `body { font-family: var(--font-sans); }`.
+Both variables go on `<html>`, and `body { font-family: var(--font-sans); }`.
 The fallback stack keeps the layout intact if the font request fails.
 
 ### 16.4 Before a UI PR
@@ -994,6 +995,7 @@ history; do not rewrite old entries.
 | 1.1 | 18 Nov 2026 | Aligned the doc with the merged detail API (#69) and the board paging plan (#70): dropped the resume and note-author spec, removed the 200-row cap, made Add note the detail primary, fixed the 22px and 5px grid contradictions, renamed the mockup, made the active nav background the `--rail-active` token rather than a derived value, and removed the last resume-only icon | Himanshu |
 | 1.2 | 18 Nov 2026 | Review follow-up: dropped the resume indicator from the candidates table and marked totals as not needed, since previous/next paging is the intended design | Himanshu |
 | 1.3 | 19 Nov 2026 | Board layout (#78): six columns need 1,370px at the 220px minimum, more than a 1600px screen has after the rail, so the last stage was cut off on most laptops. At 1120px and up the columns now share the content width with no minimum; the 220px minimum and horizontal scroll apply only from 768 to 1119px; columns stack below 768px with no minimum height (§7.2, §7.4, §10.5, §11.7); card names wrap to two lines, then truncate, the avatar hides on cards narrower than 150px, and the Move button wraps below the time on narrow cards | Abhishek |
+| 2.0 | 29 Dec 2026 | Visual refresh: aubergine, mulberry and marigold replace indigo; Bricolage Grotesque for titles; larger type, rows and controls with a 12px floor; full-screen sign-in with the hiring steps; colour header on open jobs; segmented filter; "Top applicants" is the primary action on the board | Aman |
 
 ## Appendix A: tokens
 
@@ -1006,35 +1008,38 @@ right and the table is fixed.
   color-scheme: light;
 
   /* Surfaces and text */
-  --canvas: #f7f8fa;
+  --canvas: #f7f3f5;
   --surface: #ffffff;
-  --surface-subtle: #f8f9fb;
-  --surface-2: #f1f3f6;
-  --surface-3: #e9ebef;
-  --text: #121418;
-  --text-secondary: #4e5563;
-  --text-muted: #6b7280;
-  --text-faint: #8e94a3;
+  --surface-subtle: #fbf8f9;
+  --surface-2: #f2ecef;
+  --surface-3: #e8dfe3;
+  --text: #25131f;
+  --text-secondary: #574553;
+  --text-muted: #705e6b;
+  --text-faint: #9d8c97;
 
   /* Brand */
-  --primary: #483fad;
-  --primary-hover: #3b339a;
-  --primary-soft: #eeecfb;
-  --primary-soft-text: #3b339a;
+  --primary: #7b2a5a;
+  --primary-hover: #621f47;
+  --primary-soft: #f8e8f0;
+  --primary-soft-text: #6b2450;
   --on-primary: #ffffff;
-  --ring: rgba(72, 63, 173, 0.24);
-  --ring-soft: rgba(72, 63, 173, 0.1);
+  --accent: #f8b64c;
+  --accent-soft: #ffdca3;
+  --on-accent: #2f1629;
+  --ring: rgba(123, 42, 90, 0.26);
+  --ring-soft: rgba(123, 42, 90, 0.12);
 
   /* Rail */
-  --rail: #101113;
-  --rail-hover: #17181c;
-  --rail-border: #25272d;
-  --rail-text: #f4f5f7;
-  --rail-secondary: #a2a7b0;
-  --rail-muted: #7c828d;
-  --rail-active: rgba(72, 63, 173, 0.48);
-  --rail-active-text: #e9ebff;
-  --rail-focus: #b9beff;
+  --rail: #2f1629;
+  --rail-hover: #3e2138;
+  --rail-border: #4b2c44;
+  --rail-text: #fcf5f8;
+  --rail-secondary: #d6c3cf;
+  --rail-muted: #b39aa9;
+  --rail-active: rgba(248, 182, 76, 0.16);
+  --rail-active-text: #ffdca3;
+  --rail-focus: #f8b64c;
 
   /* Status */
   --success: #067a5b;
@@ -1063,41 +1068,41 @@ right and the table is fixed.
   --stage-pill-bg: rgba(255, 255, 255, 0.82);
 
   /* Borders */
-  --border: #e3e5ea;
-  --border-strong: #d2d6de;
-  --border-subtle: #eff1f4;
-  --border-hover: #cdd2da;
-  --border-dashed: #cbd1da;
-  --avatar-ring: rgba(16, 24, 40, 0.06);
+  --border: #e8dfe3;
+  --border-strong: #d3c5cc;
+  --border-subtle: #f2ecef;
+  --border-hover: #bba8b2;
+  --border-dashed: #cfc0c8;
+  --avatar-ring: rgba(47, 22, 41, 0.08);
 
   /* Radius */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-  --radius-xl: 14px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
   --radius-pill: 999px;
 
   /* Shadow */
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --shadow-card-hover: 0 2px 6px rgba(16, 24, 40, 0.07);
-  --shadow-pop: 0 12px 32px rgba(16, 24, 40, 0.16);
-  --shadow-modal: 0 24px 64px rgba(16, 24, 40, 0.13);
+  --shadow-card: 0 1px 2px rgba(47, 22, 41, 0.05);
+  --shadow-card-hover: 0 8px 20px -10px rgba(47, 22, 41, 0.28);
+  --shadow-pop: 0 16px 40px -8px rgba(47, 22, 41, 0.28);
+  --shadow-modal: 0 24px 64px -16px rgba(47, 22, 41, 0.22);
 
   /* Layout */
-  --rail-w: 236px;
-  --rail-w-collapsed: 64px;
-  --topbar-h: 56px;
-  --page-pad-x: 24px;
-  --page-pad-y: 24px;
-  --page-pad-bottom: 32px;
-  --row-h: 48px;
-  --row-head-h: 36px;
-  --control-h: 36px;
-  --btn-h: 32px;
-  --btn-h-sm: 28px;
-  --aside-w: 316px;
-  --board-gap: 10px;
-  --panel-pad: 16px;
+  --rail-w: 248px;
+  --rail-w-collapsed: 72px;
+  --topbar-h: 60px;
+  --page-pad-x: 32px;
+  --page-pad-y: 32px;
+  --page-pad-bottom: 48px;
+  --row-h: 60px;
+  --row-head-h: 44px;
+  --control-h: 44px;
+  --btn-h: 40px;
+  --btn-h-sm: 34px;
+  --aside-w: 340px;
+  --board-gap: 12px;
+  --panel-pad: 20px;
 
   /* Layers */
   --z-sticky: 10;
@@ -1109,6 +1114,8 @@ right and the table is fixed.
   /* Type */
   --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-sans);
+  --tracking-display: -0.025em;
 
   /* Motion */
   --ease: cubic-bezier(0.2, 0, 0, 1);

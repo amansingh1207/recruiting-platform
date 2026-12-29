@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import styles from "../login/page.module.css";
+import styles from "./page.module.css";
 import { CandidateHome } from "./CandidateHome";
 
 export const metadata: Metadata = {
